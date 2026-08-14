@@ -6,121 +6,47 @@
 <title>Кусочек счастья</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
-  :root {
-    --bg: #fafafa; --fg: #111; --card: #fff; --border: #e5e5e5;
-    --muted: #666; --primary: #111; --radius: 12px;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #111; --fg: #eee; --card: #1a1a1a; --border: #333; --muted: #aaa; --primary: #eee; }
-  }
-
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
-    background: var(--bg); color: var(--fg); padding: 12px; max-width: 960px; margin: 0 auto;
-    line-height: 1.6; font-size: 16px;
-  }
-
-  /* ===== ШАПКА ===== */
-  .header { text-align: center; margin-bottom: 20px; position: relative; padding: 24px 16px 16px; background: linear-gradient(135deg, var(--cream) 0%, #F5E6D3 100%); border-radius: var(--radius); border: 1px solid var(--border); }
-  .header h1 { font-size: 28px; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.5px; color: var(--chocolate); font-family: 'Georgia', serif; }
-  .header p { font-size: 15px; color: var(--muted); }
-  .header::before { content: "🍰"; font-size: 32px; display: block; margin-bottom: 8px; }
-
-  /* ===== КОРЗИНА ===== */
-  .cart-btn {
-    position: fixed; top: 12px; right: 12px; z-index: 200;
-    width: 48px; height: 48px; border-radius: 50%;
-    background: var(--primary); color: var(--bg); border: none;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 22px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.25);
-    transition: transform .15s;
-  }
+  :root { --bg: #fafafa; --fg: #111; --card: #fff; --border: #e5e5e5; --muted: #666; --primary: #111; --radius: 12px; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #111; --fg: #eee; --card: #1a1a1a; --border: #333; --muted: #aaa; --primary: #eee; } }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; background: var(--bg); color: var(--fg); padding: 12px; max-width: 960px; margin: 0 auto; line-height: 1.6; font-size: 16px; }
+  .header { text-align: center; margin-bottom: 16px; position: relative; padding-top: 8px; }
+  .header h1 { font-size: 24px; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.3px; }
+  .header p { font-size: 14px; color: var(--muted); }
+  .cart-btn { position: fixed; top: 12px; right: 12px; z-index: 200; width: 48px; height: 48px; border-radius: 50%; background: var(--primary); color: var(--bg); border: none; display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.25); transition: transform .15s; }
   .cart-btn:active { transform: scale(0.92); }
-  .cart-count {
-    position: absolute; top: -4px; right: -4px;
-    background: #e74c3c; color: #fff; font-size: 11px; font-weight: 700;
-    min-width: 20px; height: 20px; border-radius: 10px;
-    display: flex; align-items: center; justify-content: center; padding: 0 5px;
-  }
-
-  /* ===== ТАБЫ ===== */
+  .cart-count { position: absolute; top: -4px; right: -4px; background: #e74c3c; color: #fff; font-size: 11px; font-weight: 700; min-width: 20px; height: 20px; border-radius: 10px; display: flex; align-items: center; justify-content: center; padding: 0 5px; }
   .tabs { display: flex; gap: 8px; margin-bottom: 16px; justify-content: center; flex-wrap: wrap; }
-  .tab {
-    padding: 10px 20px; border-radius: var(--radius); border: 1px solid var(--border);
-    background: var(--card); font-size: 15px; cursor: pointer; font-family: inherit;
-    color: var(--muted); transition: all .15s; font-weight: 600; min-height: 44px;
-  }
+  .tab { padding: 10px 20px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--card); font-size: 15px; cursor: pointer; font-family: inherit; color: var(--muted); transition: all .15s; font-weight: 600; min-height: 44px; }
   .tab:hover { border-color: var(--primary); }
   .tab.active { background: var(--primary); color: var(--bg); border-color: var(--primary); }
-
-  .section { display: none; }
-  .section.active { display: block; }
-
-  /* ===== ПОИСК ===== */
+  .section { display: none; } .section.active { display: block; }
   .toolbar { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
   .search-box { flex: 1; min-width: 200px; position: relative; }
-  .search-box input {
-    width: 100%; padding: 12px 12px 12px 40px; border: 1px solid var(--border); border-radius: var(--radius);
-    font-size: 16px; background: var(--card); color: var(--fg); outline: none; min-height: 44px;
-  }
+  .search-box input { width: 100%; padding: 12px 12px 12px 40px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 16px; background: var(--card); color: var(--fg); outline: none; min-height: 44px; }
   .search-box input:focus { border-color: var(--primary); }
-  .search-box svg {
-    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
-    width: 18px; height: 18px; color: var(--muted); pointer-events: none;
-  }
-
-  /* ===== ФИЛЬТРЫ ===== */
+  .search-box svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
   .filters { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
   .filters::-webkit-scrollbar { display: none; }
-  .filter-chip {
-    padding: 8px 16px; border-radius: 20px; border: 1px solid var(--border);
-    background: var(--card); font-size: 14px; cursor: pointer; font-family: inherit;
-    color: var(--muted); transition: all .15s; white-space: nowrap; flex-shrink: 0; min-height: 36px;
-  }
+  .filter-chip { padding: 8px 16px; border-radius: 20px; border: 1px solid var(--border); background: var(--card); font-size: 14px; cursor: pointer; font-family: inherit; color: var(--muted); transition: all .15s; white-space: nowrap; flex-shrink: 0; min-height: 36px; }
   .filter-chip:hover { border-color: var(--primary); }
   .filter-chip.active { background: var(--primary); color: var(--bg); border-color: var(--primary); }
-
-  /* ===== СЕТКА КАТАЛОГА ===== */
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
-  .card {
-    border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; cursor: pointer;
-    background: var(--card); transition: transform .15s, box-shadow .15s;
-  }
+  .card { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; cursor: pointer; background: var(--card); transition: transform .15s, box-shadow .15s; }
   .card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
   .card-img { height: 200px; overflow: hidden; position: relative; }
   .card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .card-body { padding: 14px 16px; }
   .card-title { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
   .card-desc { font-size: 14px; color: var(--muted); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .price-badge {
-    position: absolute; top: 10px; right: 10px; background: var(--primary); color: var(--bg);
-    padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; z-index: 2;
-  }
-
-  /* ===== МОДАЛКИ ТОРТОВ ===== */
-  .modal-overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.6);
-    display: none; align-items: flex-end; justify-content: center;
-    padding: 0; z-index: 100; backdrop-filter: blur(4px);
-  }
+  .price-badge { position: absolute; top: 10px; right: 10px; background: var(--primary); color: var(--bg); padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; z-index: 2; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: flex-end; justify-content: center; padding: 0; z-index: 100; backdrop-filter: blur(4px); }
   .modal-overlay.open { display: flex; }
-  .modal {
-    background: var(--card); border-radius: 16px 16px 0 0;
-    max-width: 640px; width: 100%; max-height: 92vh; overflow-y: auto;
-    display: none; border: 1px solid var(--border); animation: slideUp .25s ease;
-  }
+  .modal { background: var(--card); border-radius: 16px 16px 0 0; max-width: 640px; width: 100%; max-height: 92vh; overflow-y: auto; display: none; border: 1px solid var(--border); animation: slideUp .25s ease; }
   @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
   .modal.open { display: block; }
-  .modal-header {
-    padding: 16px 20px 0; display: flex; justify-content: space-between; align-items: flex-start; position: sticky; top: 0; background: var(--card); z-index: 5;
-  }
+  .modal-header { padding: 16px 20px 0; display: flex; justify-content: space-between; align-items: flex-start; position: sticky; top: 0; background: var(--card); z-index: 5; }
   .modal-header h2 { font-size: 20px; font-weight: 700; margin-right: 12px; }
-  .modal-close {
-    background: none; border: none; cursor: pointer; color: var(--muted);
-    font-size: 22px; padding: 4px; border-radius: 8px; line-height: 1; min-width: 36px; min-height: 36px;
-  }
+  .modal-close { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 22px; padding: 4px; border-radius: 8px; line-height: 1; min-width: 36px; min-height: 36px; }
   .modal-close:hover { background: rgba(128,128,128,0.1); }
   .modal-img { height: 220px; margin: 12px 20px; border-radius: 10px; overflow: hidden; position: relative; }
   .modal-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -131,37 +57,20 @@
   .price-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
   .price-row:last-child { margin-bottom: 0; }
   .price-val { font-weight: 700; }
-
-  /* ===== КАЛЬКУЛЯТОР ===== */
   .calc-wrap { background: rgba(128,128,128,0.08); border-radius: 12px; padding: 16px; margin: 16px 0; }
   .calc-title { font-size: 16px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
   .calc-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 15px; min-height: 36px; }
   .calc-row label { display: flex; align-items: center; gap: 6px; flex: 1; }
   .calc-row .calc-hint { color: var(--muted); font-size: 12px; }
-  .calc-row input[type="number"] {
-    width: 64px; padding: 8px; border: 1px solid var(--border); border-radius: 8px;
-    font-size: 15px; text-align: center; background: var(--card); color: var(--fg); min-height: 40px;
-  }
+  .calc-row input[type="number"] { width: 64px; padding: 8px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; text-align: center; background: var(--card); color: var(--fg); min-height: 40px; }
   .calc-row input[type="number"]:focus { outline: none; border-color: var(--primary); }
   .calc-berries { display: flex; gap: 6px; }
   .calc-berries input { width: 60px !important; }
-  .calc-total-line {
-    margin-top: 12px; padding-top: 12px; border-top: 2px solid var(--border);
-    display: flex; justify-content: space-between; align-items: center;
-  }
+  .calc-total-line { margin-top: 12px; padding-top: 12px; border-top: 2px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
   .calc-total-label { font-weight: 700; font-size: 16px; }
-  .calc-total-val { font-weight: 800; font-size: 24px; color: var(--chocolate); }
-
-  /* ===== КНОПКА В КОРЗИНУ ===== */
-  .btn-cart {
-    width: 100%; padding: 14px; background: var(--primary); color: var(--bg);
-    border: none; border-radius: var(--radius); font-size: 16px; font-weight: 700;
-    cursor: pointer; font-family: inherit; margin: 14px 0; min-height: 52px;
-    transition: opacity .15s, transform .1s;
-  }
+  .calc-total-val { font-weight: 800; font-size: 24px; color: var(--primary); }
+  .btn-cart { width: 100%; padding: 14px; background: var(--primary); color: var(--bg); border: none; border-radius: var(--radius); font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit; margin: 14px 0; min-height: 52px; transition: opacity .15s, transform .1s; }
   .btn-cart:active { transform: scale(0.98); opacity: 0.85; }
-
-  /* ===== ОТЗЫВЫ ===== */
   .review-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
   .review-item:last-child { border-bottom: none; }
   .review-header { display: flex; justify-content: space-between; margin-bottom: 4px; }
@@ -169,24 +78,13 @@
   .review-date { font-size: 12px; color: var(--muted); }
   .review-text { font-size: 15px; color: var(--muted); line-height: 1.5; }
   .review-form { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
-  .review-form input, .review-form textarea {
-    width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius);
-    font-size: 15px; margin-bottom: 10px; background: var(--card); color: var(--fg); font-family: inherit; outline: none; min-height: 44px;
-  }
+  .review-form input, .review-form textarea { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 15px; margin-bottom: 10px; background: var(--card); color: var(--fg); font-family: inherit; outline: none; min-height: 44px; }
   .review-form textarea { min-height: 90px; resize: vertical; }
-  .btn-primary {
-    padding: 12px 24px; background: var(--primary); color: var(--bg); border: none;
-    border-radius: var(--radius); font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; min-height: 44px;
-  }
+  .btn-primary { padding: 12px 24px; background: var(--primary); color: var(--bg); border: none; border-radius: var(--radius); font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; min-height: 44px; }
   .btn-primary:active { opacity: 0.85; }
   .empty-state { text-align: center; padding: 48px 20px; color: var(--muted); grid-column: 1 / -1; }
-
-  /* ===== ПРОЕКТЫ ===== */
   .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
-  .project-card {
-    border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--card);
-    transition: transform .15s, box-shadow .15s;
-  }
+  .project-card { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--card); transition: transform .15s, box-shadow .15s; }
   .project-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
   .proj-gallery { padding: 12px; }
   .proj-main { height: 200px; border-radius: 8px; overflow: hidden; margin-bottom: 8px; position: relative; }
@@ -201,8 +99,6 @@
   .proj-body { padding: 0 16px 16px; }
   .proj-body h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
   .proj-body p { font-size: 15px; color: var(--muted); line-height: 1.6; }
-
-  /* ===== МОДАЛКА КОРЗИНЫ ===== */
   .cart-modal .modal { border-radius: 16px 16px 0 0; max-height: 85vh; }
   .cart-modal .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--border); }
   .cart-item { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
@@ -211,44 +107,18 @@
   .cart-item-title { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
   .cart-item-meta { font-size: 13px; color: var(--muted); line-height: 1.5; }
   .cart-item-price { font-weight: 700; font-size: 16px; white-space: nowrap; margin-left: 8px; }
-  .cart-item-remove {
-    background: none; border: none; color: #e74c3c; font-size: 20px; cursor: pointer;
-    padding: 4px; min-width: 32px; min-height: 32px; display: flex; align-items: center; justify-content: center;
-  }
+  .cart-item-remove { background: none; border: none; color: #e74c3c; font-size: 20px; cursor: pointer; padding: 4px; min-width: 32px; min-height: 32px; display: flex; align-items: center; justify-content: center; }
   .cart-empty { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 15px; }
-  .cart-footer {
-    position: sticky; bottom: 0; background: var(--card); padding: 14px 20px;
-    border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;
-  }
+  .cart-footer { position: sticky; bottom: 0; background: var(--card); padding: 14px 20px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
   .cart-footer-label { font-size: 15px; color: var(--muted); }
   .cart-footer-total { font-size: 22px; font-weight: 800; }
-  .cart-clear {
-    background: none; border: 1px solid var(--border); color: var(--muted);
-    padding: 8px 16px; border-radius: 8px; font-size: 13px; cursor: pointer; font-family: inherit;
-  }
-
-  /* ===== АДАПТИВ ===== */
-  @media (min-width: 640px) {
-    .modal-overlay { align-items: center; padding: 20px; }
-    .modal { border-radius: 16px; max-height: 90vh; }
-    .cart-modal .modal { border-radius: 16px; max-height: 80vh; width: 480px; }
-    body { padding: 20px; }
-    .header h1 { font-size: 28px; }
-  }
-
-  @media (max-width: 380px) {
-    .grid { grid-template-columns: 1fr; }
-    .projects-grid { grid-template-columns: 1fr; }
-    .header h1 { font-size: 20px; }
-    .tab { padding: 8px 14px; font-size: 14px; }
-    .calc-row { font-size: 14px; }
-    .calc-row input[type="number"] { width: 56px; padding: 6px; }
-  }
+  .cart-clear { background: none; border: 1px solid var(--border); color: var(--muted); padding: 8px 16px; border-radius: 8px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  @media (min-width: 640px) { .modal-overlay { align-items: center; padding: 20px; } .modal { border-radius: 16px; max-height: 90vh; } .cart-modal .modal { border-radius: 16px; max-height: 80vh; width: 480px; } body { padding: 20px; } .header h1 { font-size: 28px; } }
+  @media (max-width: 380px) { .grid { grid-template-columns: 1fr; } .projects-grid { grid-template-columns: 1fr; } .header h1 { font-size: 20px; } .tab { padding: 8px 14px; font-size: 14px; } .calc-row { font-size: 14px; } .calc-row input[type="number"] { width: 56px; padding: 6px; } }
 </style>
 </head>
 <body>
 
-<!-- КНОПКА КОРЗИНЫ -->
 <button class="cart-btn" onclick="openCart()" aria-label="Корзина">
   🛒
   <span class="cart-count" id="cartCount" style="display:none;">0</span>
@@ -264,7 +134,6 @@
   <button class="tab" data-tab="projects">📷 Готовые проекты</button>
 </div>
 
-<!-- КАТАЛОГ -->
 <div id="catalog" class="section active">
   <div class="toolbar">
     <div class="search-box">
@@ -273,35 +142,49 @@
     </div>
   </div>
   <div class="filters" id="filters">
-    <button class="filter-chip active" data-cat="all">Все</button>
+        <button class="filter-chip active" data-cat="all">Все</button>
   </div>
   <div class="grid" id="cakeGrid">
     <div class="card cake-card" data-cat="медовый" onclick="openModal('medovik')">
-      <div class="card-img"><div class="price-badge">2000 ₽/кг</div><img src="images/medovik.svg" alt="Медовик"></div>
+      <div class="card-img"><div class="price-badge">2000 ₽/кг</div><img src="images/medovik.svg" alt="Medovik"></div>
       <div class="card-body">
-        <div class="card-title">Медовик</div>
-        <div class="card-desc">Это торт с историей, торт, который пахнет домом и детством. Медовик — это монумент русской кулинарной традиции, где простые ингредиенты превращаются в нечто величественное. Тончайшие медовые коржи, пропитанные густым сметанным кремом, создают вкус, от которого закрываются глаза.</div>
+        <div class="card-title">Medovik</div>
+        <div class="card-desc">Это торт с историей, торт, который пахнет домом и детством. Медовик — это монумент русской кулинарной традиции, где простые ингредиенты превращаются в...</div>
       </div>
     </div>
-    <div class="card cake-card" data-cat="слоёный" onclick="openModal('napoleon')">
-      <div class="card-img"><div class="price-badge">2000 ₽/кг</div><img src="images/napoleon.svg" alt="Наполеон"></div>
+        <div class="card cake-card" data-cat="другое" onclick="openModal('nap')">
+      <div class="card-img"><div class="price-badge">2000 ₽/кг</div><img src="images/nap.jpg" alt="Nap"></div>
       <div class="card-body">
-        <div class="card-title">Наполеон</div>
-        <div class="card-desc">Это не просто десерт, это классика советской и европейской кухни, возведенная в абсолют. Домашний «Наполеон» — это гимн слоеному тесту и нежнейшему заварному крему. В отличие от магазинного аналога, здесь нет сухих коржей и искусственных ароматизаторов.</div>
+        <div class="card-title">Nap</div>
+        <div class="card-desc">Это не просто десерт, это классика советской и европейской кухни, возведенная в абсолют. Домашний «Наполеон» — это гимн слоеному тесту и нежнейшему за...</div>
       </div>
     </div>
-    <div class="card cake-card" data-cat="бисквитный" onclick="openModal('red_velvet')">
+        <div class="card cake-card" data-cat="слоёный" onclick="openModal('napoleon')">
+      <div class="card-img"><div class="price-badge">2000 ₽/кг</div><img src="images/napoleon.svg" alt="Napoleon"></div>
+      <div class="card-body">
+        <div class="card-title">Napoleon</div>
+        <div class="card-desc">Это не просто десерт, это классика советской и европейской кухни, возведенная в абсолют. Домашний «Наполеон» — это гимн слоеному тесту и нежнейшему за...</div>
+      </div>
+    </div>
+        <div class="card cake-card" data-cat="другое" onclick="openModal('readme')">
+      <div class="card-img"><div class="price-badge">1 ₽/кг</div><div style="background:linear-gradient(135deg, hsl(193, 60%, 75%) 0%, hsl(193, 50%, 55%) 100%);height:100%;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;text-align:center;padding:20px;">Readme</div></div>
+      <div class="card-body">
+        <div class="card-title">Readme</div>
+        <div class="card-desc">Положите сюда описания тортов в .txt (UTF-8). Первая строка — категория в [скобках], например [Бисквитный]. Имя файла = имя фото (без расширения).</div>
+      </div>
+    </div>
+        <div class="card cake-card" data-cat="бисквитный" onclick="openModal('red_velvet')">
       <div class="card-img"><div class="price-badge">2000 ₽/кг</div><img src="images/red_velvet.svg" alt="Red Velvet"></div>
       <div class="card-body">
         <div class="card-title">Red Velvet</div>
-        <div class="card-desc">Это торт, который завоевал мир своим дерзким цветом и нежнейшей текстурой. Красный бархат — это не просто выпечка, это заявление. Насыщенный бордовый бисквит в сочетании со сливочно-сырным кремом создаёт гармонию визуального шока и вкусового блаженства.</div>
+        <div class="card-desc">Это торт, который завоевал мир своим дерзким цветом и нежнейшей текстурой. Красный бархат — это не просто выпечка, это заявление. Насыщенный бордовый ...</div>
       </div>
     </div>
-    <div class="card cake-card" data-cat="бисквитный" onclick="openModal('tiramisu')">
-      <div class="card-img"><div class="price-badge">2000 ₽/кг</div><img src="images/tiramisu.svg" alt="Тирамису"></div>
+        <div class="card cake-card" data-cat="бисквитный" onclick="openModal('tiramisu')">
+      <div class="card-img"><div class="price-badge">2000 ₽/кг</div><img src="images/tiramisu.svg" alt="Tiramisu"></div>
       <div class="card-body">
-        <div class="card-title">Тирамису</div>
-        <div class="card-desc">Это не просто десерт, это поэзия в слоях. Настоящий тирамису — это воздушное облако маскарпоне, пропитанное ароматом свежесваренного эспрессо и лёгкой ноткой марсалы. Каждая ложка тает во рту, оставляя послевкусие какао и кофейной горечи.</div>
+        <div class="card-title">Tiramisu</div>
+        <div class="card-desc">Это не просто десерт, это поэзия в слоях. Настоящий тирамису — это воздушное облако маскарпоне, пропитанное ароматом свежесваренного эспрессо и лёгкой...</div>
       </div>
     </div>
   </div>
@@ -311,7 +194,6 @@
   </div>
 </div>
 
-<!-- ПРОЕКТЫ -->
 <div id="projects" class="section">
   <div class="toolbar">
     <div class="search-box">
@@ -320,115 +202,35 @@
     </div>
   </div>
   <div class="projects-grid" id="projectsGrid">
-    <div class="project-card">
-      <div class="proj-gallery" id="proj-gallery-detskiy">
-        <div class="proj-main">
-          <img src="projects/detskiy-den-rozhdeniya/1.jpg" class="proj-img active" data-idx="0">
-          <img src="projects/detskiy-den-rozhdeniya/2.jpg" class="proj-img" data-idx="1">
-          <img src="projects/detskiy-den-rozhdeniya/3.jpg" class="proj-img" data-idx="2">
-        </div>
-        <div class="proj-thumbs">
-          <img src="projects/detskiy-den-rozhdeniya/1.jpg" class="proj-thumb active" onclick="showProjImg('detskiy',0)">
-          <img src="projects/detskiy-den-rozhdeniya/2.jpg" class="proj-thumb" onclick="showProjImg('detskiy',1)">
-          <img src="projects/detskiy-den-rozhdeniya/3.jpg" class="proj-thumb" onclick="showProjImg('detskiy',2)">
-        </div>
-        <div class="proj-dots">
-          <span class="proj-dot active" onclick="showProjImg('detskiy',0)"></span>
-          <span class="proj-dot" onclick="showProjImg('detskiy',1)"></span>
-          <span class="proj-dot" onclick="showProjImg('detskiy',2)"></span>
-        </div>
-      </div>
-      <div class="proj-body">
-        <h3>Детский день рождения</h3>
-        <p>Тематический набор для дня рождения мальчика 5 лет. Торт «Щенячий патруль», 12 капкейков, кэнди-бар с макарунами и печеньем. Цветовая гамма — синий и красный.</p>
-      </div>
-    </div>
-    <div class="project-card">
-      <div class="proj-gallery" id="proj-gallery-svadba">
-        <div class="proj-main">
-          <img src="projects/svadba-anna/1.jpg" class="proj-img active" data-idx="0">
-          <img src="projects/svadba-anna/2.jpg" class="proj-img" data-idx="1">
-        </div>
-        <div class="proj-thumbs">
-          <img src="projects/svadba-anna/1.jpg" class="proj-thumb active" onclick="showProjImg('svadba',0)">
-          <img src="projects/svadba-anna/2.jpg" class="proj-thumb" onclick="showProjImg('svadba',1)">
-        </div>
-        <div class="proj-dots">
-          <span class="proj-dot active" onclick="showProjImg('svadba',0)"></span>
-          <span class="proj-dot" onclick="showProjImg('svadba',1)"></span>
-        </div>
-      </div>
-      <div class="proj-body">
-        <h3>Свадьба Анны</h3>
-        <p>Свадебный торт для Анны и Сергея. Трёхъярусный белый торт с живыми пионами и золотой поталью. Внутри — красный бархат с крем-чиз. Вес 5 кг, высота 45 см.</p>
-      </div>
-    </div>
+    <div class="empty-state" style="grid-column:1/-1;"><div>📷 Пока нет проектов</div><div style="font-size:13px;margin-top:4px;">Добавьте папку в projects/ с фото и desc.txt</div></div>
   </div>
   <div class="empty-state" id="emptyProjects" style="display:none;">
     <div>Ничего не найдено</div>
   </div>
 </div>
 
-<!-- МОДАЛКИ ТОРТОВ -->
 <div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeAllModals()">
   <div class="modal cake-modal" id="modal-medovik">
-    <div class="modal-header"><h2>Медовик</h2><button class="modal-close" onclick="closeModal('medovik')">✕</button></div>
-    <div class="modal-img"><div class="price-badge">2000 ₽/кг</div><img src="images/medovik.svg" alt="Медовик"></div>
+    <div class="modal-header"><h2>Medovik</h2><button class="modal-close" onclick="closeModal('medovik')">✕</button></div>
+    <div class="modal-img"><div class="price-badge">2000 ₽/кг</div><img src="images/medovik.svg" alt="Medovik"></div>
     <div class="modal-body">
-      <div class="price-block">
-        <div class="price-row"><span>💰 Цена за кг</span><span class="price-val">2000 ₽/кг</span></div>
-        <div class="price-row"><span>🎀 Украшения</span><span class="price-val">Украшения: от 300 руб.</span></div>
-      </div>
+      <div class="price-block"><div class="price-row"><span>💰 Цена за кг</span><span class="price-val">2000 ₽/кг</span></div><div class="price-row"><span>🎀 Украшения</span><span class="price-val">Украшения: от 300 руб.</span></div></div>
       <div class="description">Это торт с историей, торт, который пахнет домом и детством. Медовик — это монумент русской кулинарной традиции, где простые ингредиенты превращаются в нечто величественное. Тончайшие медовые коржи, пропитанные густым сметанным кремом, создают вкус, от которого закрываются глаза.</div>
-
-      <!-- КАЛЬКУЛЯТОР -->
       <div class="calc-wrap">
         <div class="calc-title">🧮 Расчёт стоимости</div>
-        <div class="calc-row">
-          <label>Вес торта, кг</label>
-          <input type="number" id="calc-weight-medovik" value="1" min="0.5" step="0.1" oninput="recalc('medovik')">
-        </div>
+        <div class="calc-row"><label>Вес торта, кг</label><input type="number" id="calc-weight-medovik" value="1" min="0.5" step="0.1" oninput="recalc('medovik')"></div>
         <div style="text-align:right;font-size:13px;color:var(--muted);margin-bottom:12px;">2000 ₽/кг</div>
         <div style="font-size:14px;font-weight:700;margin-bottom:10px;color:var(--muted);">Украшения</div>
-        <div class="calc-row">
-          <label>Пряник <span class="calc-hint">от 400 руб.</span></label>
-          <input type="number" id="calc-pryanik-medovik" value="0" min="0" oninput="recalc('medovik')">
-        </div>
-        <div class="calc-row">
-          <label>Леденцы <span class="calc-hint">от 350 руб.</span></label>
-          <input type="number" id="calc-ledenec-medovik" value="0" min="0" oninput="recalc('medovik')">
-        </div>
-        <div class="calc-row">
-          <label>Шоколадные шары <span class="calc-hint">от 450 руб.</span></label>
-          <input type="number" id="calc-shar-medovik" value="0" min="0" oninput="recalc('medovik')">
-        </div>
-        <div class="calc-row">
-          <label>Ягоды <span class="calc-hint">вес, г × цена/100г</span></label>
-          <div class="calc-berries">
-            <input type="number" id="calc-yagody-price-medovik" value="150" min="0" placeholder="₽" oninput="recalc('medovik')">
-            <input type="number" id="calc-yagody-medovik" value="0" min="0" placeholder="г" oninput="recalc('medovik')">
-          </div>
-        </div>
-        <div class="calc-row">
-          <label>Топперы не съедобные <span class="calc-hint">от 250 руб.</span></label>
-          <input type="number" id="calc-topper-medovik" value="0" min="0" oninput="recalc('medovik')">
-        </div>
-        <div class="calc-row">
-          <label>Шоколадные фигуры <span class="calc-hint">от 450 руб.</span></label>
-          <input type="number" id="calc-figura-medovik" value="0" min="0" oninput="recalc('medovik')">
-        </div>
-        <div class="calc-row">
-          <label>Безе на палочке <span class="calc-hint">от 120 руб.</span></label>
-          <input type="number" id="calc-bezhe-medovik" value="0" min="0" oninput="recalc('medovik')">
-        </div>
-        <div class="calc-total-line">
-          <span class="calc-total-label">Итого:</span>
-          <span class="calc-total-val" id="calc-total-medovik">2000 ₽</span>
-        </div>
+        <div class="calc-row"><label>Пряник <span class="calc-hint">от 400 руб.</span></label><input type="number" id="calc-pryanik-medovik" value="0" min="0" oninput="recalc('medovik')"></div>
+        <div class="calc-row"><label>Леденцы <span class="calc-hint">от 350 руб.</span></label><input type="number" id="calc-ledenec-medovik" value="0" min="0" oninput="recalc('medovik')"></div>
+        <div class="calc-row"><label>Шоколадные шары <span class="calc-hint">от 450 руб.</span></label><input type="number" id="calc-shar-medovik" value="0" min="0" oninput="recalc('medovik')"></div>
+        <div class="calc-row"><label>Ягоды <span class="calc-hint">вес, г × цена/100г</span></label><div class="calc-berries"><input type="number" id="calc-yagody-price-medovik" value="150" min="0" placeholder="₽" oninput="recalc('medovik')"><input type="number" id="calc-yagody-medovik" value="0" min="0" placeholder="г" oninput="recalc('medovik')"></div></div>
+        <div class="calc-row"><label>Топперы не съедобные <span class="calc-hint">от 250 руб.</span></label><input type="number" id="calc-topper-medovik" value="0" min="0" oninput="recalc('medovik')"></div>
+        <div class="calc-row"><label>Шоколадные фигуры <span class="calc-hint">от 450 руб.</span></label><input type="number" id="calc-figura-medovik" value="0" min="0" oninput="recalc('medovik')"></div>
+        <div class="calc-row"><label>Безе на палочке <span class="calc-hint">от 120 руб.</span></label><input type="number" id="calc-bezhe-medovik" value="0" min="0" oninput="recalc('medovik')"></div>
+        <div class="calc-total-line"><span class="calc-total-label">Итого:</span><span class="calc-total-val" id="calc-total-medovik">2000 ₽</span></div>
       </div>
-
       <button class="btn-cart" onclick="addToCart('medovik')">🛒 Добавить в корзину</button>
-
       <div class="section-title">Отзывы</div>
       <div class="reviews" id="reviews-medovik"><div style="font-size:14px;color:var(--muted);padding:8px 0;">Пока нет отзывов. Будьте первым!</div></div>
       <div class="review-form">
@@ -438,64 +240,57 @@
       </div>
     </div>
   </div>
-  <div class="modal cake-modal" id="modal-napoleon">
-    <div class="modal-header"><h2>Наполеон</h2><button class="modal-close" onclick="closeModal('napoleon')">✕</button></div>
-    <div class="modal-img"><div class="price-badge">2000 ₽/кг</div><img src="images/napoleon.svg" alt="Наполеон"></div>
+    <div class="modal cake-modal" id="modal-nap">
+    <div class="modal-header"><h2>Nap</h2><button class="modal-close" onclick="closeModal('nap')">✕</button></div>
+    <div class="modal-img"><div class="price-badge">2000 ₽/кг</div><img src="images/nap.jpg" alt="Nap"></div>
     <div class="modal-body">
-      <div class="price-block">
-        <div class="price-row"><span>💰 Цена за кг</span><span class="price-val">2000 ₽/кг</span></div>
-        <div class="price-row"><span>🎀 Украшения</span><span class="price-val">Украшения: от 500 руб.</span></div>
-      </div>
-      <div class="description">Это не просто десерт, это классика советской и европейской кухни, возведенная в абсолют. Домашний «Наполеон» — это гимн слоеному тесту и нежнейшему заварному крему. В отличие от магазинного аналога, здесь нет сухих коржей и искусственных ароматизаторов.</div>
-
-      <!-- КАЛЬКУЛЯТОР -->
+      <div class="price-block"><div class="price-row"><span>💰 Цена за кг</span><span class="price-val">2000 ₽/кг</span></div><div class="price-row"><span>🎀 Украшения</span><span class="price-val">Украшения: от 400 руб.</span></div></div>
+      <div class="description">Это не просто десерт, это классика советской и европейской кухни, возведенная в абсолют. Домашний «Наполеон» — это гимн слоеному тесту и нежнейшему заварному крему. В отличие от магазинного аналога, здесь нет сухих коржей и искусственных ароматизаторов. Это настоящая выпечка, где хруст встречается с шелковистой мягкостью, а сливочное масло отдает своим чистым, благородным вкусом.<br><br>2. Внешний вид <br>Перед вами возвышается величественный торт, щедро осыпанный золотистой крошкой. Сквозь воздушную «шубу» из крошки проглядывают тонкие, будто кружевные, слои коржей, пропитанные матово-белым кремом. Бока торта неровные, «рваные» — это подчеркивает его ручную работу и домашний уют. Если разрезать кусочек, видна идеальная текстура: тончайшие пласты теста, чередующиеся с густым слоем крема, который слегка подтекает к тарелке, обещая невероятную сочность.<br><br>3. Текстура <br>Структура этого десерта — это игра контрастов. Первая ложка встречает легкое сопротивление: вы слышите хруст тонких, карамелизированных слоев теста. Но в следующее мгновение хрупкость уступает место абсолютной нежности — крем тает во рту, обволакивая язык бархатистой текстурой. Коржи, пропитанные в течение ночи, становятся мягкими, как бисквит, но сохраняют приятную слоистость. Крошка наверху добавляет легкую пикантную шероховатость.<br><br>4. Вкусовой профиль <br>Вкус домашнего «Наполеона» глубокий и честный.<br><br>Сладость: Сдержанная, благородная. Сахар не забивает, а лишь оттеняет основные ингредиенты.<br><br>Кислинка: Легкая, едва уловимая нотка ванили и сливочного масла в креме, которая не дает десерту быть приторным.<br><br>Сливочное послевкусие: Главная звезда — это вкус топленого молока и высококачественного сливочного масла, которое используется и в тесте, и в креме.<br><br>Нюанс: Если в тесто добавлен коньяк или уксус (для эластичности), вы почувствуете едва заметный, изысканный привкус выдержанной выпечки, делающий вкус многослойным.<br><br>5. Ингредиенты <br>Такой торт получается идеальным благодаря простоте продуктов:<br><br>Тесто: готовится на охлажденном масле высшего сорта, без использования маргаринов, что обеспечивает ту самую хрупкость и рассыпчатость.<br><br>Крем: классический заварной на свежем молоке и яичных желтках или «Пломбир» на сливках. Он густой, шелковистый и не растекается, пропитывая каждый миллиметр коржа.<br><br>6. Эмоциональная составляющая <br>Это торт для долгих чаепитий в кругу семьи. Он не любит суеты. Домашний «Наполеон» пахнет детством, воскресным утром и бабушкиными руками. Он большой, тяжелый и сытный — кусочек такого торта полностью заменяет десерт и оставляет ощущение сытого, уютного счастья.<br><br>Совет по подаче: Перед подачей обязательно дайте торту постоять в холодильнике минимум 6–8 часов (лучше сутки) — именно за это время происходит «магия» превращения хрустящих коржей в единое пропитанное целое. Подавать с черным кофе без сахара или с кисловатым чаем (бергамот, каркаде), чтобы оттенить сливочную сладость.</div>
       <div class="calc-wrap">
         <div class="calc-title">🧮 Расчёт стоимости</div>
-        <div class="calc-row">
-          <label>Вес торта, кг</label>
-          <input type="number" id="calc-weight-napoleon" value="1" min="0.5" step="0.1" oninput="recalc('napoleon')">
-        </div>
+        <div class="calc-row"><label>Вес торта, кг</label><input type="number" id="calc-weight-nap" value="1" min="0.5" step="0.1" oninput="recalc('nap')"></div>
         <div style="text-align:right;font-size:13px;color:var(--muted);margin-bottom:12px;">2000 ₽/кг</div>
         <div style="font-size:14px;font-weight:700;margin-bottom:10px;color:var(--muted);">Украшения</div>
-        <div class="calc-row">
-          <label>Пряник <span class="calc-hint">от 400 руб.</span></label>
-          <input type="number" id="calc-pryanik-napoleon" value="0" min="0" oninput="recalc('napoleon')">
-        </div>
-        <div class="calc-row">
-          <label>Леденцы <span class="calc-hint">от 350 руб.</span></label>
-          <input type="number" id="calc-ledenec-napoleon" value="0" min="0" oninput="recalc('napoleon')">
-        </div>
-        <div class="calc-row">
-          <label>Шоколадные шары <span class="calc-hint">от 450 руб.</span></label>
-          <input type="number" id="calc-shar-napoleon" value="0" min="0" oninput="recalc('napoleon')">
-        </div>
-        <div class="calc-row">
-          <label>Ягоды <span class="calc-hint">вес, г × цена/100г</span></label>
-          <div class="calc-berries">
-            <input type="number" id="calc-yagody-price-napoleon" value="150" min="0" placeholder="₽" oninput="recalc('napoleon')">
-            <input type="number" id="calc-yagody-napoleon" value="0" min="0" placeholder="г" oninput="recalc('napoleon')">
-          </div>
-        </div>
-        <div class="calc-row">
-          <label>Топперы не съедобные <span class="calc-hint">от 250 руб.</span></label>
-          <input type="number" id="calc-topper-napoleon" value="0" min="0" oninput="recalc('napoleon')">
-        </div>
-        <div class="calc-row">
-          <label>Шоколадные фигуры <span class="calc-hint">от 450 руб.</span></label>
-          <input type="number" id="calc-figura-napoleon" value="0" min="0" oninput="recalc('napoleon')">
-        </div>
-        <div class="calc-row">
-          <label>Безе на палочке <span class="calc-hint">от 120 руб.</span></label>
-          <input type="number" id="calc-bezhe-napoleon" value="0" min="0" oninput="recalc('napoleon')">
-        </div>
-        <div class="calc-total-line">
-          <span class="calc-total-label">Итого:</span>
-          <span class="calc-total-val" id="calc-total-napoleon">2000 ₽</span>
-        </div>
+        <div class="calc-row"><label>Пряник <span class="calc-hint">от 400 руб.</span></label><input type="number" id="calc-pryanik-nap" value="0" min="0" oninput="recalc('nap')"></div>
+        <div class="calc-row"><label>Леденцы <span class="calc-hint">от 350 руб.</span></label><input type="number" id="calc-ledenec-nap" value="0" min="0" oninput="recalc('nap')"></div>
+        <div class="calc-row"><label>Шоколадные шары <span class="calc-hint">от 450 руб.</span></label><input type="number" id="calc-shar-nap" value="0" min="0" oninput="recalc('nap')"></div>
+        <div class="calc-row"><label>Ягоды <span class="calc-hint">вес, г × цена/100г</span></label><div class="calc-berries"><input type="number" id="calc-yagody-price-nap" value="150" min="0" placeholder="₽" oninput="recalc('nap')"><input type="number" id="calc-yagody-nap" value="0" min="0" placeholder="г" oninput="recalc('nap')"></div></div>
+        <div class="calc-row"><label>Топперы не съедобные <span class="calc-hint">от 250 руб.</span></label><input type="number" id="calc-topper-nap" value="0" min="0" oninput="recalc('nap')"></div>
+        <div class="calc-row"><label>Шоколадные фигуры <span class="calc-hint">от 450 руб.</span></label><input type="number" id="calc-figura-nap" value="0" min="0" oninput="recalc('nap')"></div>
+        <div class="calc-row"><label>Безе на палочке <span class="calc-hint">от 120 руб.</span></label><input type="number" id="calc-bezhe-nap" value="0" min="0" oninput="recalc('nap')"></div>
+        <div class="calc-total-line"><span class="calc-total-label">Итого:</span><span class="calc-total-val" id="calc-total-nap">2000 ₽</span></div>
       </div>
-
+      <button class="btn-cart" onclick="addToCart('nap')">🛒 Добавить в корзину</button>
+      <div class="section-title">Отзывы</div>
+      <div class="reviews" id="reviews-nap"><div style="font-size:14px;color:var(--muted);padding:8px 0;">Пока нет отзывов. Будьте первым!</div></div>
+      <div class="review-form">
+        <input type="text" id="name-nap" placeholder="Ваше имя">
+        <textarea id="text-nap" placeholder="Поделитесь впечатлениями..."></textarea>
+        <button class="btn-primary" onclick="submitReview('nap')">Оставить отзыв</button>
+      </div>
+    </div>
+  </div>
+    <div class="modal cake-modal" id="modal-napoleon">
+    <div class="modal-header"><h2>Napoleon</h2><button class="modal-close" onclick="closeModal('napoleon')">✕</button></div>
+    <div class="modal-img"><div class="price-badge">2000 ₽/кг</div><img src="images/napoleon.svg" alt="Napoleon"></div>
+    <div class="modal-body">
+      <div class="price-block"><div class="price-row"><span>💰 Цена за кг</span><span class="price-val">2000 ₽/кг</span></div><div class="price-row"><span>🎀 Украшения</span><span class="price-val">Украшения: от 500 руб.</span></div></div>
+      <div class="description">Это не просто десерт, это классика советской и европейской кухни, возведенная в абсолют. Домашний «Наполеон» — это гимн слоеному тесту и нежнейшему заварному крему. В отличие от магазинного аналога, здесь нет сухих коржей и искусственных ароматизаторов.</div>
+      <div class="calc-wrap">
+        <div class="calc-title">🧮 Расчёт стоимости</div>
+        <div class="calc-row"><label>Вес торта, кг</label><input type="number" id="calc-weight-napoleon" value="1" min="0.5" step="0.1" oninput="recalc('napoleon')"></div>
+        <div style="text-align:right;font-size:13px;color:var(--muted);margin-bottom:12px;">2000 ₽/кг</div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:10px;color:var(--muted);">Украшения</div>
+        <div class="calc-row"><label>Пряник <span class="calc-hint">от 400 руб.</span></label><input type="number" id="calc-pryanik-napoleon" value="0" min="0" oninput="recalc('napoleon')"></div>
+        <div class="calc-row"><label>Леденцы <span class="calc-hint">от 350 руб.</span></label><input type="number" id="calc-ledenec-napoleon" value="0" min="0" oninput="recalc('napoleon')"></div>
+        <div class="calc-row"><label>Шоколадные шары <span class="calc-hint">от 450 руб.</span></label><input type="number" id="calc-shar-napoleon" value="0" min="0" oninput="recalc('napoleon')"></div>
+        <div class="calc-row"><label>Ягоды <span class="calc-hint">вес, г × цена/100г</span></label><div class="calc-berries"><input type="number" id="calc-yagody-price-napoleon" value="150" min="0" placeholder="₽" oninput="recalc('napoleon')"><input type="number" id="calc-yagody-napoleon" value="0" min="0" placeholder="г" oninput="recalc('napoleon')"></div></div>
+        <div class="calc-row"><label>Топперы не съедобные <span class="calc-hint">от 250 руб.</span></label><input type="number" id="calc-topper-napoleon" value="0" min="0" oninput="recalc('napoleon')"></div>
+        <div class="calc-row"><label>Шоколадные фигуры <span class="calc-hint">от 450 руб.</span></label><input type="number" id="calc-figura-napoleon" value="0" min="0" oninput="recalc('napoleon')"></div>
+        <div class="calc-row"><label>Безе на палочке <span class="calc-hint">от 120 руб.</span></label><input type="number" id="calc-bezhe-napoleon" value="0" min="0" oninput="recalc('napoleon')"></div>
+        <div class="calc-total-line"><span class="calc-total-label">Итого:</span><span class="calc-total-val" id="calc-total-napoleon">2000 ₽</span></div>
+      </div>
       <button class="btn-cart" onclick="addToCart('napoleon')">🛒 Добавить в корзину</button>
-
       <div class="section-title">Отзывы</div>
       <div class="reviews" id="reviews-napoleon"><div style="font-size:14px;color:var(--muted);padding:8px 0;">Пока нет отзывов. Будьте первым!</div></div>
       <div class="review-form">
@@ -505,64 +300,57 @@
       </div>
     </div>
   </div>
-  <div class="modal cake-modal" id="modal-red_velvet">
+    <div class="modal cake-modal" id="modal-readme">
+    <div class="modal-header"><h2>Readme</h2><button class="modal-close" onclick="closeModal('readme')">✕</button></div>
+    <div class="modal-img"><div class="price-badge">1 ₽/кг</div><div style="background:linear-gradient(135deg, hsl(193, 60%, 75%) 0%, hsl(193, 50%, 55%) 100%);height:100%;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;text-align:center;padding:20px;">Readme</div></div>
+    <div class="modal-body">
+      <div class="price-block"><div class="price-row"><span>💰 Цена за кг</span><span class="price-val">1 ₽/кг</span></div><div class="price-row"><span>🎀 Украшения</span><span class="price-val">2 ₽</span></div></div>
+      <div class="description">Положите сюда описания тортов в .txt (UTF-8).<br>Первая строка — категория в [скобках], например [Бисквитный].<br>Имя файла = имя фото (без расширения).</div>
+      <div class="calc-wrap">
+        <div class="calc-title">🧮 Расчёт стоимости</div>
+        <div class="calc-row"><label>Вес торта, кг</label><input type="number" id="calc-weight-readme" value="1" min="0.5" step="0.1" oninput="recalc('readme')"></div>
+        <div style="text-align:right;font-size:13px;color:var(--muted);margin-bottom:12px;">2000 ₽/кг</div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:10px;color:var(--muted);">Украшения</div>
+        <div class="calc-row"><label>Пряник <span class="calc-hint">от 400 руб.</span></label><input type="number" id="calc-pryanik-readme" value="0" min="0" oninput="recalc('readme')"></div>
+        <div class="calc-row"><label>Леденцы <span class="calc-hint">от 350 руб.</span></label><input type="number" id="calc-ledenec-readme" value="0" min="0" oninput="recalc('readme')"></div>
+        <div class="calc-row"><label>Шоколадные шары <span class="calc-hint">от 450 руб.</span></label><input type="number" id="calc-shar-readme" value="0" min="0" oninput="recalc('readme')"></div>
+        <div class="calc-row"><label>Ягоды <span class="calc-hint">вес, г × цена/100г</span></label><div class="calc-berries"><input type="number" id="calc-yagody-price-readme" value="150" min="0" placeholder="₽" oninput="recalc('readme')"><input type="number" id="calc-yagody-readme" value="0" min="0" placeholder="г" oninput="recalc('readme')"></div></div>
+        <div class="calc-row"><label>Топперы не съедобные <span class="calc-hint">от 250 руб.</span></label><input type="number" id="calc-topper-readme" value="0" min="0" oninput="recalc('readme')"></div>
+        <div class="calc-row"><label>Шоколадные фигуры <span class="calc-hint">от 450 руб.</span></label><input type="number" id="calc-figura-readme" value="0" min="0" oninput="recalc('readme')"></div>
+        <div class="calc-row"><label>Безе на палочке <span class="calc-hint">от 120 руб.</span></label><input type="number" id="calc-bezhe-readme" value="0" min="0" oninput="recalc('readme')"></div>
+        <div class="calc-total-line"><span class="calc-total-label">Итого:</span><span class="calc-total-val" id="calc-total-readme">2000 ₽</span></div>
+      </div>
+      <button class="btn-cart" onclick="addToCart('readme')">🛒 Добавить в корзину</button>
+      <div class="section-title">Отзывы</div>
+      <div class="reviews" id="reviews-readme"><div style="font-size:14px;color:var(--muted);padding:8px 0;">Пока нет отзывов. Будьте первым!</div></div>
+      <div class="review-form">
+        <input type="text" id="name-readme" placeholder="Ваше имя">
+        <textarea id="text-readme" placeholder="Поделитесь впечатлениями..."></textarea>
+        <button class="btn-primary" onclick="submitReview('readme')">Оставить отзыв</button>
+      </div>
+    </div>
+  </div>
+    <div class="modal cake-modal" id="modal-red_velvet">
     <div class="modal-header"><h2>Red Velvet</h2><button class="modal-close" onclick="closeModal('red_velvet')">✕</button></div>
     <div class="modal-img"><div class="price-badge">2000 ₽/кг</div><img src="images/red_velvet.svg" alt="Red Velvet"></div>
     <div class="modal-body">
-      <div class="price-block">
-        <div class="price-row"><span>💰 Цена за кг</span><span class="price-val">2000 ₽/кг</span></div>
-        <div class="price-row"><span>🎀 Украшения</span><span class="price-val">Украшения: от 600 руб.</span></div>
-      </div>
+      <div class="price-block"><div class="price-row"><span>💰 Цена за кг</span><span class="price-val">2000 ₽/кг</span></div><div class="price-row"><span>🎀 Украшения</span><span class="price-val">Украшения: от 600 руб.</span></div></div>
       <div class="description">Это торт, который завоевал мир своим дерзким цветом и нежнейшей текстурой. Красный бархат — это не просто выпечка, это заявление. Насыщенный бордовый бисквит в сочетании со сливочно-сырным кремом создаёт гармонию визуального шока и вкусового блаженства.</div>
-
-      <!-- КАЛЬКУЛЯТОР -->
       <div class="calc-wrap">
         <div class="calc-title">🧮 Расчёт стоимости</div>
-        <div class="calc-row">
-          <label>Вес торта, кг</label>
-          <input type="number" id="calc-weight-red_velvet" value="1" min="0.5" step="0.1" oninput="recalc('red_velvet')">
-        </div>
+        <div class="calc-row"><label>Вес торта, кг</label><input type="number" id="calc-weight-red_velvet" value="1" min="0.5" step="0.1" oninput="recalc('red_velvet')"></div>
         <div style="text-align:right;font-size:13px;color:var(--muted);margin-bottom:12px;">2000 ₽/кг</div>
         <div style="font-size:14px;font-weight:700;margin-bottom:10px;color:var(--muted);">Украшения</div>
-        <div class="calc-row">
-          <label>Пряник <span class="calc-hint">от 400 руб.</span></label>
-          <input type="number" id="calc-pryanik-red_velvet" value="0" min="0" oninput="recalc('red_velvet')">
-        </div>
-        <div class="calc-row">
-          <label>Леденцы <span class="calc-hint">от 350 руб.</span></label>
-          <input type="number" id="calc-ledenec-red_velvet" value="0" min="0" oninput="recalc('red_velvet')">
-        </div>
-        <div class="calc-row">
-          <label>Шоколадные шары <span class="calc-hint">от 450 руб.</span></label>
-          <input type="number" id="calc-shar-red_velvet" value="0" min="0" oninput="recalc('red_velvet')">
-        </div>
-        <div class="calc-row">
-          <label>Ягоды <span class="calc-hint">вес, г × цена/100г</span></label>
-          <div class="calc-berries">
-            <input type="number" id="calc-yagody-price-red_velvet" value="150" min="0" placeholder="₽" oninput="recalc('red_velvet')">
-            <input type="number" id="calc-yagody-red_velvet" value="0" min="0" placeholder="г" oninput="recalc('red_velvet')">
-          </div>
-        </div>
-        <div class="calc-row">
-          <label>Топперы не съедобные <span class="calc-hint">от 250 руб.</span></label>
-          <input type="number" id="calc-topper-red_velvet" value="0" min="0" oninput="recalc('red_velvet')">
-        </div>
-        <div class="calc-row">
-          <label>Шоколадные фигуры <span class="calc-hint">от 450 руб.</span></label>
-          <input type="number" id="calc-figura-red_velvet" value="0" min="0" oninput="recalc('red_velvet')">
-        </div>
-        <div class="calc-row">
-          <label>Безе на палочке <span class="calc-hint">от 120 руб.</span></label>
-          <input type="number" id="calc-bezhe-red_velvet" value="0" min="0" oninput="recalc('red_velvet')">
-        </div>
-        <div class="calc-total-line">
-          <span class="calc-total-label">Итого:</span>
-          <span class="calc-total-val" id="calc-total-red_velvet">2000 ₽</span>
-        </div>
+        <div class="calc-row"><label>Пряник <span class="calc-hint">от 400 руб.</span></label><input type="number" id="calc-pryanik-red_velvet" value="0" min="0" oninput="recalc('red_velvet')"></div>
+        <div class="calc-row"><label>Леденцы <span class="calc-hint">от 350 руб.</span></label><input type="number" id="calc-ledenec-red_velvet" value="0" min="0" oninput="recalc('red_velvet')"></div>
+        <div class="calc-row"><label>Шоколадные шары <span class="calc-hint">от 450 руб.</span></label><input type="number" id="calc-shar-red_velvet" value="0" min="0" oninput="recalc('red_velvet')"></div>
+        <div class="calc-row"><label>Ягоды <span class="calc-hint">вес, г × цена/100г</span></label><div class="calc-berries"><input type="number" id="calc-yagody-price-red_velvet" value="150" min="0" placeholder="₽" oninput="recalc('red_velvet')"><input type="number" id="calc-yagody-red_velvet" value="0" min="0" placeholder="г" oninput="recalc('red_velvet')"></div></div>
+        <div class="calc-row"><label>Топперы не съедобные <span class="calc-hint">от 250 руб.</span></label><input type="number" id="calc-topper-red_velvet" value="0" min="0" oninput="recalc('red_velvet')"></div>
+        <div class="calc-row"><label>Шоколадные фигуры <span class="calc-hint">от 450 руб.</span></label><input type="number" id="calc-figura-red_velvet" value="0" min="0" oninput="recalc('red_velvet')"></div>
+        <div class="calc-row"><label>Безе на палочке <span class="calc-hint">от 120 руб.</span></label><input type="number" id="calc-bezhe-red_velvet" value="0" min="0" oninput="recalc('red_velvet')"></div>
+        <div class="calc-total-line"><span class="calc-total-label">Итого:</span><span class="calc-total-val" id="calc-total-red_velvet">2000 ₽</span></div>
       </div>
-
       <button class="btn-cart" onclick="addToCart('red_velvet')">🛒 Добавить в корзину</button>
-
       <div class="section-title">Отзывы</div>
       <div class="reviews" id="reviews-red_velvet"><div style="font-size:14px;color:var(--muted);padding:8px 0;">Пока нет отзывов. Будьте первым!</div></div>
       <div class="review-form">
@@ -572,64 +360,27 @@
       </div>
     </div>
   </div>
-  <div class="modal cake-modal" id="modal-tiramisu">
-    <div class="modal-header"><h2>Тирамису</h2><button class="modal-close" onclick="closeModal('tiramisu')">✕</button></div>
-    <div class="modal-img"><div class="price-badge">2000 ₽/кг</div><img src="images/tiramisu.svg" alt="Тирамису"></div>
+    <div class="modal cake-modal" id="modal-tiramisu">
+    <div class="modal-header"><h2>Tiramisu</h2><button class="modal-close" onclick="closeModal('tiramisu')">✕</button></div>
+    <div class="modal-img"><div class="price-badge">2000 ₽/кг</div><img src="images/tiramisu.svg" alt="Tiramisu"></div>
     <div class="modal-body">
-      <div class="price-block">
-        <div class="price-row"><span>💰 Цена за кг</span><span class="price-val">2000 ₽/кг</span></div>
-        <div class="price-row"><span>🎀 Украшения</span><span class="price-val">Украшения: от 400 руб.</span></div>
-      </div>
+      <div class="price-block"><div class="price-row"><span>💰 Цена за кг</span><span class="price-val">2000 ₽/кг</span></div><div class="price-row"><span>🎀 Украшения</span><span class="price-val">Украшения: от 400 руб.</span></div></div>
       <div class="description">Это не просто десерт, это поэзия в слоях. Настоящий тирамису — это воздушное облако маскарпоне, пропитанное ароматом свежесваренного эспрессо и лёгкой ноткой марсалы. Каждая ложка тает во рту, оставляя послевкусие какао и кофейной горечи.</div>
-
-      <!-- КАЛЬКУЛЯТОР -->
       <div class="calc-wrap">
         <div class="calc-title">🧮 Расчёт стоимости</div>
-        <div class="calc-row">
-          <label>Вес торта, кг</label>
-          <input type="number" id="calc-weight-tiramisu" value="1" min="0.5" step="0.1" oninput="recalc('tiramisu')">
-        </div>
+        <div class="calc-row"><label>Вес торта, кг</label><input type="number" id="calc-weight-tiramisu" value="1" min="0.5" step="0.1" oninput="recalc('tiramisu')"></div>
         <div style="text-align:right;font-size:13px;color:var(--muted);margin-bottom:12px;">2000 ₽/кг</div>
         <div style="font-size:14px;font-weight:700;margin-bottom:10px;color:var(--muted);">Украшения</div>
-        <div class="calc-row">
-          <label>Пряник <span class="calc-hint">от 400 руб.</span></label>
-          <input type="number" id="calc-pryanik-tiramisu" value="0" min="0" oninput="recalc('tiramisu')">
-        </div>
-        <div class="calc-row">
-          <label>Леденцы <span class="calc-hint">от 350 руб.</span></label>
-          <input type="number" id="calc-ledenec-tiramisu" value="0" min="0" oninput="recalc('tiramisu')">
-        </div>
-        <div class="calc-row">
-          <label>Шоколадные шары <span class="calc-hint">от 450 руб.</span></label>
-          <input type="number" id="calc-shar-tiramisu" value="0" min="0" oninput="recalc('tiramisu')">
-        </div>
-        <div class="calc-row">
-          <label>Ягоды <span class="calc-hint">вес, г × цена/100г</span></label>
-          <div class="calc-berries">
-            <input type="number" id="calc-yagody-price-tiramisu" value="150" min="0" placeholder="₽" oninput="recalc('tiramisu')">
-            <input type="number" id="calc-yagody-tiramisu" value="0" min="0" placeholder="г" oninput="recalc('tiramisu')">
-          </div>
-        </div>
-        <div class="calc-row">
-          <label>Топперы не съедобные <span class="calc-hint">от 250 руб.</span></label>
-          <input type="number" id="calc-topper-tiramisu" value="0" min="0" oninput="recalc('tiramisu')">
-        </div>
-        <div class="calc-row">
-          <label>Шоколадные фигуры <span class="calc-hint">от 450 руб.</span></label>
-          <input type="number" id="calc-figura-tiramisu" value="0" min="0" oninput="recalc('tiramisu')">
-        </div>
-        <div class="calc-row">
-          <label>Безе на палочке <span class="calc-hint">от 120 руб.</span></label>
-          <input type="number" id="calc-bezhe-tiramisu" value="0" min="0" oninput="recalc('tiramisu')">
-        </div>
-        <div class="calc-total-line">
-          <span class="calc-total-label">Итого:</span>
-          <span class="calc-total-val" id="calc-total-tiramisu">2000 ₽</span>
-        </div>
+        <div class="calc-row"><label>Пряник <span class="calc-hint">от 400 руб.</span></label><input type="number" id="calc-pryanik-tiramisu" value="0" min="0" oninput="recalc('tiramisu')"></div>
+        <div class="calc-row"><label>Леденцы <span class="calc-hint">от 350 руб.</span></label><input type="number" id="calc-ledenec-tiramisu" value="0" min="0" oninput="recalc('tiramisu')"></div>
+        <div class="calc-row"><label>Шоколадные шары <span class="calc-hint">от 450 руб.</span></label><input type="number" id="calc-shar-tiramisu" value="0" min="0" oninput="recalc('tiramisu')"></div>
+        <div class="calc-row"><label>Ягоды <span class="calc-hint">вес, г × цена/100г</span></label><div class="calc-berries"><input type="number" id="calc-yagody-price-tiramisu" value="150" min="0" placeholder="₽" oninput="recalc('tiramisu')"><input type="number" id="calc-yagody-tiramisu" value="0" min="0" placeholder="г" oninput="recalc('tiramisu')"></div></div>
+        <div class="calc-row"><label>Топперы не съедобные <span class="calc-hint">от 250 руб.</span></label><input type="number" id="calc-topper-tiramisu" value="0" min="0" oninput="recalc('tiramisu')"></div>
+        <div class="calc-row"><label>Шоколадные фигуры <span class="calc-hint">от 450 руб.</span></label><input type="number" id="calc-figura-tiramisu" value="0" min="0" oninput="recalc('tiramisu')"></div>
+        <div class="calc-row"><label>Безе на палочке <span class="calc-hint">от 120 руб.</span></label><input type="number" id="calc-bezhe-tiramisu" value="0" min="0" oninput="recalc('tiramisu')"></div>
+        <div class="calc-total-line"><span class="calc-total-label">Итого:</span><span class="calc-total-val" id="calc-total-tiramisu">2000 ₽</span></div>
       </div>
-
       <button class="btn-cart" onclick="addToCart('tiramisu')">🛒 Добавить в корзину</button>
-
       <div class="section-title">Отзывы</div>
       <div class="reviews" id="reviews-tiramisu"><div style="font-size:14px;color:var(--muted);padding:8px 0;">Пока нет отзывов. Будьте первым!</div></div>
       <div class="review-form">
@@ -641,7 +392,6 @@
   </div>
 </div>
 
-<!-- МОДАЛКА КОРЗИНЫ -->
 <div class="modal-overlay cart-modal" id="cartOverlay" onclick="if(event.target===this)closeCart()">
   <div class="modal" id="cartModal">
     <div class="modal-header" style="position:static;">
@@ -652,24 +402,20 @@
       <div class="cart-empty" id="cartEmpty">Корзина пуста</div>
       <div id="cartList"></div>
     </div>
-    <div class="cart-footer" id="cartFooter" style="display:none; flex-direction:column; gap:10px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
-        <div>
-          <div class="cart-footer-label">Итого</div>
-          <div class="cart-footer-total" id="cartTotal">0 ₽</div>
-        </div>
-        <button class="cart-clear" onclick="clearCart()">Очистить</button>
+    <div class="cart-footer" id="cartFooter" style="display:none;">
+      <div>
+        <div class="cart-footer-label">Итого</div>
+        <div class="cart-footer-total" id="cartTotal">0 ₽</div>
       </div>
-      <button class="btn-order" onclick="openOrder()">📋 Оформить заказ</button>
+      <button class="cart-clear" onclick="clearCart()">Очистить</button>
     </div>
   </div>
 </div>
 
 <script>
-const allIds = ['medovik','napoleon','red_velvet','tiramisu'];
-const CAKE_NAMES = {medovik:'Медовик', napoleon:'Наполеон', red_velvet:'Red Velvet', tiramisu:'Тирамису'};
+const allIds = ['medovik','nap','napoleon','readme','red_velvet','tiramisu'];
+const CAKE_NAMES = {'medovik':'Medovik','nap':'Nap','napoleon':'Napoleon','readme':'Readme','red_velvet':'Red Velvet','tiramisu':'Tiramisu'};
 
-// ===== ТАБЫ =====
 document.querySelectorAll('.tab').forEach(tab => {
   tab.addEventListener('click', () => {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -679,7 +425,6 @@ document.querySelectorAll('.tab').forEach(tab => {
   });
 });
 
-// ===== АВТОФИЛЬТРЫ =====
 function initFilters() {
   const cards = document.querySelectorAll('.cake-card');
   const cats = new Set();
@@ -698,7 +443,6 @@ function initFilters() {
 }
 initFilters();
 
-// ===== ФИЛЬТРЫ КАТАЛОГА =====
 let activeCat = 'all';
 document.getElementById('filters').addEventListener('click', (e) => {
   if (!e.target.classList.contains('filter-chip')) return;
@@ -722,7 +466,6 @@ function filterCatalog() {
 }
 document.getElementById('searchCatalog').addEventListener('input', filterCatalog);
 
-// ===== ПОИСК ПРОЕКТОВ =====
 document.getElementById('searchProjects').addEventListener('input', (e) => {
   const q = e.target.value.toLowerCase();
   let visible = 0;
@@ -734,7 +477,6 @@ document.getElementById('searchProjects').addEventListener('input', (e) => {
   document.getElementById('emptyProjects').style.display = visible ? 'none' : '';
 });
 
-// ===== ГАЛЕРЕЯ ПРОЕКТОВ =====
 function showProjImg(projId, idx) {
   const gallery = document.getElementById('proj-gallery-' + projId);
   if (!gallery) return;
@@ -743,7 +485,6 @@ function showProjImg(projId, idx) {
   gallery.querySelectorAll('.proj-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
 }
 
-// ===== КАЛЬКУЛЯТОР =====
 function recalc(id) {
   const weight = parseFloat(document.getElementById('calc-weight-' + id)?.value) || 0;
   let total = weight * 2000;
@@ -760,7 +501,6 @@ function recalc(id) {
   document.getElementById('calc-total-' + id).textContent = total.toLocaleString('ru-RU') + ' ₽';
 }
 
-// ===== КОРЗИНА =====
 function getCart() {
   try { const c = localStorage.getItem('cake_cart'); return c ? JSON.parse(c) : []; }
   catch(e) { return []; }
@@ -777,20 +517,12 @@ function addToCart(id) {
   const bezhe = parseInt(document.getElementById('calc-bezhe-' + id)?.value) || 0;
   const yagodyWeight = parseFloat(document.getElementById('calc-yagody-' + id)?.value) || 0;
   const yagodyPrice = parseFloat(document.getElementById('calc-yagody-price-' + id)?.value) || 0;
-
   let total = weight * 2000;
   total += pryanik*400 + ledenec*350 + shar*450 + topper*250 + figura*450 + bezhe*120 + (yagodyWeight/100)*yagodyPrice;
-
-  const item = {
-    id: id, name: CAKE_NAMES[id] || id, weight: weight,
-    pryanik, ledenec, shar, topper, figura, bezhe, yagodyWeight, yagodyPrice, total,
-    time: Date.now()
-  };
+  const item = { id: id, name: CAKE_NAMES[id] || id, weight: weight, pryanik, ledenec, shar, topper, figura, bezhe, yagodyWeight, yagodyPrice, total, time: Date.now() };
   const cart = getCart();
   cart.push(item);
   saveCart(cart);
-
-  // Визуальный фидбек
   const btn = document.querySelector('#modal-' + id + ' .btn-cart');
   if (btn) { btn.textContent = '✅ Добавлено!'; setTimeout(() => btn.textContent = '🛒 Добавить в корзину', 1200); }
 }
@@ -800,31 +532,24 @@ function removeFromCart(idx) {
   cart.splice(idx, 1);
   saveCart(cart);
 }
-
-function clearCart() {
-  saveCart([]);
-}
+function clearCart() { saveCart([]); }
 
 function updateCartUI() {
   const cart = getCart();
   const countEl = document.getElementById('cartCount');
   countEl.textContent = cart.length;
   countEl.style.display = cart.length ? 'flex' : 'none';
-
   const listEl = document.getElementById('cartList');
   const emptyEl = document.getElementById('cartEmpty');
   const footerEl = document.getElementById('cartFooter');
-
   if (!cart.length) {
     listEl.innerHTML = '';
     emptyEl.style.display = '';
     footerEl.style.display = 'none';
     return;
   }
-
   emptyEl.style.display = 'none';
   footerEl.style.display = 'flex';
-
   let totalAll = 0;
   listEl.innerHTML = cart.map((item, idx) => {
     totalAll += item.total;
@@ -847,7 +572,6 @@ function updateCartUI() {
       '<button class="cart-item-remove" onclick="removeFromCart(' + idx + ')">🗑</button>' +
     '</div>';
   }).join('');
-
   document.getElementById('cartTotal').textContent = totalAll.toLocaleString('ru-RU') + ' ₽';
 }
 
@@ -861,7 +585,6 @@ function closeCart() {
   document.getElementById('cartModal').classList.remove('open');
 }
 
-// ===== ОТЗЫВЫ =====
 function getReviews(id) {
   try { const r = localStorage.getItem('cake_reviews_' + id); return r ? JSON.parse(r) : []; }
   catch(e) { return []; }
@@ -904,106 +627,8 @@ function submitReview(id) {
   document.getElementById('text-' + id).value = '';
 }
 
-// Инициализация корзины при загрузке
-function openOrder() {
-  closeCart();
-  document.getElementById('orderFormWrap').style.display = '';
-  document.getElementById('orderSuccess').style.display = 'none';
-  document.getElementById('orderOverlay').classList.add('open');
-  document.getElementById('orderModal').classList.add('open');
-}
-function closeOrder() {
-  document.getElementById('orderOverlay').classList.remove('open');
-  document.getElementById('orderModal').classList.remove('open');
-}
-
-function submitOrder() {
-  const name = document.getElementById('orderName').value.trim() || 'Не указано';
-  const phone = document.getElementById('orderPhone').value.trim() || 'Не указан';
-  const date = document.getElementById('orderDate').value || 'Не указана';
-  const address = document.getElementById('orderAddress').value.trim() || 'Самовывоз';
-  const comment = document.getElementById('orderComment').value.trim() || 'Нет';
-  const cart = getCart();
-  if (!cart.length) { alert('Корзина пуста!'); return; }
-
-  let text = '🍰 *Новый заказ — Кусочек счастья*\n\n';
-  text += '👤 *Имя:* ' + name + '\n';
-  text += '📞 *Телефон:* ' + phone + '\n';
-  text += '📅 *Дата:* ' + date + '\n';
-  text += '📍 *Адрес:* ' + address + '\n';
-  text += '💬 *Комментарий:* ' + comment + '\n\n';
-  text += '*Заказ:*\n';
-  let total = 0;
-  cart.forEach((item, i) => {
-    total += item.total;
-    text += (i+1) + '. ' + item.name + ' — ' + item.weight + ' кг';
-    let dec = [];
-    if (item.pryanik) dec.push('пряники:'+item.pryanik);
-    if (item.ledenec) dec.push('леденцы:'+item.ledenec);
-    if (item.shar) dec.push('шары:'+item.shar);
-    if (item.topper) dec.push('топперы:'+item.topper);
-    if (item.figura) dec.push('фигуры:'+item.figura);
-    if (item.bezhe) dec.push('безе:'+item.bezhe);
-    if (item.yagodyWeight) dec.push('ягоды:'+item.yagodyWeight+'г');
-    if (dec.length) text += ' (' + dec.join(', ') + ')';
-    text += ' — ' + item.total.toLocaleString('ru-RU') + ' ₽\n';
-  });
-  text += '\n*Итого: ' + total.toLocaleString('ru-RU') + ' ₽*';
-
-  // Telegram (замените username на свой)
-  const tgUsername = 'username'; // ← ЗАМЕНИТЕ НА СВОЙ @username В TELEGRAM
-  document.getElementById('tgLink').href = 'https://t.me/' + tgUsername + '?text=' + encodeURIComponent(text);
-
-  // WhatsApp (замените номер)
-  const waPhone = '79990000000'; // ← ЗАМЕНИТЕ НА СВОЙ НОМЕР (без +)
-  document.getElementById('waLink').href = 'https://wa.me/' + waPhone + '?text=' + encodeURIComponent(text);
-
-  document.getElementById('orderFormWrap').style.display = 'none';
-  document.getElementById('orderSuccess').style.display = '';
-}
-
 updateCartUI();
 </script>
-
-<!-- МОДАЛКА ОФОРМЛЕНИЯ ЗАКАЗА -->
-<div class="modal-overlay" id="orderOverlay" onclick="if(event.target===this)closeOrder()">
-  <div class="modal" id="orderModal">
-    <div class="modal-header" style="position:static; border-bottom:1px solid var(--border); padding:16px 20px;">
-      <h2>📋 Оформление заказа</h2>
-      <button class="modal-close" onclick="closeOrder()">✕</button>
-    </div>
-    <div class="modal-body">
-      <div id="orderFormWrap">
-        <div class="order-form">
-          <label>Ваше имя</label>
-          <input type="text" id="orderName" placeholder="Например, Анна">
-          <label>Телефон</label>
-          <input type="tel" id="orderPhone" placeholder="+7 (999) 000-00-00">
-          <label>Дата доставки / самовывоза</label>
-          <input type="date" id="orderDate">
-          <label>Адрес доставки</label>
-          <input type="text" id="orderAddress" placeholder="Город, улица, дом, квартира">
-          <label>Комментарий к заказу</label>
-          <textarea id="orderComment" placeholder="Например: надпись на торте, аллергии, время доставки..."></textarea>
-        </div>
-        <button class="btn-order" onclick="submitOrder()">✅ Подтвердить заказ</button>
-        <div style="text-align:center; font-size:13px; color:var(--muted); margin-top:8px;">
-          Заказ будет отправлен в Telegram/WhatsApp
-        </div>
-      </div>
-      <div id="orderSuccess" class="order-success" style="display:none;">
-        <div class="big">🎂</div>
-        <h3>Заказ почти готов!</h3>
-        <p>Нажмите кнопку ниже, чтобы отправить заказ в мессенджер</p>
-        <div style="margin-top:16px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-          <a id="tgLink" href="#" target="_blank" class="btn-primary" style="text-decoration:none; display:inline-block;">📱 Telegram</a>
-          <a id="waLink" href="#" target="_blank" class="btn-primary" style="text-decoration:none; display:inline-block; background:linear-gradient(135deg,#25D366 0%,#128C7E 100%);">💬 WhatsApp</a>
-        </div>
-        <button class="cart-clear" style="margin-top:16px;" onclick="closeOrder(); clearCart();">Закрыть и очистить корзину</button>
-      </div>
-    </div>
-  </div>
-</div>
 
 </body>
 </html>

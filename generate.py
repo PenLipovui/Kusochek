@@ -13,9 +13,13 @@
 import os
 import re
 import html as html_mod
+import traceback
 
+# ===== ВАЖНО: ПЕРЕХОДИМ В ПАПКУ С ФАЙЛОМ =====
 script_dir = os.path.dirname(os.path.abspath(__file__))
 os.chdir(script_dir)
+# =============================================
+
 print("=" * 60)
 print("РАБОЧАЯ ПАПКА:", os.getcwd())
 print("=" * 60)
@@ -69,6 +73,7 @@ def parse_price(text):
 def find_images():
     result = {}
     if not os.path.isdir(IMAGES_DIR):
+        print(f"  ⚠️ Папка '{IMAGES_DIR}' не найдена")
         return result
     for f in os.listdir(IMAGES_DIR):
         if f.lower().endswith(IMAGE_EXTS):
@@ -78,6 +83,7 @@ def find_images():
 def find_recipes():
     result = {}
     if not os.path.isdir(RECIPES_DIR):
+        print(f"  ⚠️ Папка '{RECIPES_DIR}' не найдена")
         return result
     for f in os.listdir(RECIPES_DIR):
         if f.lower().endswith(".txt"):
@@ -89,6 +95,7 @@ def find_recipes():
 def find_prices():
     result = {}
     if not os.path.isdir(PRICES_DIR):
+        print(f"  ⚠️ Папка '{PRICES_DIR}' не найдена")
         return result
     for f in os.listdir(PRICES_DIR):
         if f.lower().endswith(".txt"):
@@ -100,6 +107,7 @@ def find_prices():
 def find_projects():
     projects = []
     if not os.path.isdir(PROJECTS_DIR):
+        print(f"  ⚠️ Папка '{PROJECTS_DIR}' не найдена")
         return projects
     for name in sorted(os.listdir(PROJECTS_DIR)):
         path = os.path.join(PROJECTS_DIR, name)
@@ -131,10 +139,21 @@ def build():
     prices = find_prices()
     projects = find_projects()
     all_slugs = set(images.keys()) | set(recipes.keys()) | set(prices.keys())
+    
     print("\n[КАТАЛОГ] Найдено тортов:", len(all_slugs))
     print("[ПРОЕКТЫ] Найдено проектов:", len(projects))
+    
+    if not all_slugs and not projects:
+        print("\n⚠️  НЕ НАЙДЕНО НИ ОДНОГО ТОРТА И НИ ОДНОГО ПРОЕКТА!")
+        print("   Создайте папки и добавьте файлы:")
+        print(f"   - {IMAGES_DIR}/  — изображения")
+        print(f"   - {RECIPES_DIR}/  — описания (.txt)")
+        print(f"   - {PRICES_DIR}/  — цены (.txt)")
+        print(f"   - {PROJECTS_DIR}/  — папки с фото и desc.txt")
+    
     cakes = []
     all_categories = set()
+    
     for slug in sorted(all_slugs):
         img = images.get(slug)
         rec = recipes.get(slug)
@@ -153,10 +172,15 @@ def build():
         short = full_text.replace("\n", " ").strip()
         short = short[:150] + "..." if len(short) > 150 else short
         cakes.append({"id": slug, "title": title.title(), "category": category, "short": short, "text": full_text, "img": img, "color": grad(title), "price_kg": price_kg, "decor": decor})
+    
     filters_html = '<button class="filter-chip active" data-cat="all">Все</button>'
     cards_html = []
     modals_html = []
     cake_names_js = []
+    
+    if not cakes:
+        cards_html.append('    <div class="empty-state" style="grid-column:1/-1;"><div>🍰 Нет тортов в каталоге</div><div style="font-size:13px;margin-top:4px;">Добавьте файлы в папки images/, recipes/, prices/</div></div>')
+    
     for c in cakes:
         safe_title = html_mod.escape(c["title"])
         safe_id = html_mod.escape(c["id"])
@@ -165,7 +189,7 @@ def build():
         if c["img"]:
             img_block = '<img src="%s/%s" alt="%s">' % (IMAGES_DIR, html_mod.escape(c["img"]), safe_title)
         else:
-            img_block = '<div style="background:%s">%s</div>' % (c["color"], safe_title)
+            img_block = '<div style="background:%s;height:100%%;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;text-align:center;padding:20px;">%s</div>' % (c["color"], safe_title)
         price_badge = '<div class="price-badge">%s</div>' % html_mod.escape(c["price_kg"] if c["price_kg"] else '2000 ₽/кг')
         cards_html.append('    <div class="card cake-card" data-cat="%s" onclick="openModal(\'%s\')">\n      <div class="card-img">%s%s</div>\n      <div class="card-body">\n        <div class="card-title">%s</div>\n        <div class="card-desc">%s</div>\n      </div>\n    </div>' % (safe_cat, safe_id, price_badge, img_block, safe_title, html_mod.escape(c["short"] or "Нет описания")))
         price_block = ""
@@ -193,6 +217,7 @@ def build():
       </div>
       <button class="btn-cart" onclick="addToCart('{id}')">🛒 Добавить в корзину</button>'''.format(id=safe_id)
         modals_html.append('  <div class="modal cake-modal" id="modal-%s">\n    <div class="modal-header"><h2>%s</h2><button class="modal-close" onclick="closeModal(\'%s\')">✕</button></div>\n    <div class="modal-img">%s%s</div>\n    <div class="modal-body">\n      %s\n      <div class="description">%s</div>\n      %s\n      <div class="section-title">Отзывы</div>\n      <div class="reviews" id="reviews-%s"><div style="font-size:14px;color:var(--muted);padding:8px 0;">Пока нет отзывов. Будьте первым!</div></div>\n      <div class="review-form">\n        <input type="text" id="name-%s" placeholder="Ваше имя">\n        <textarea id="text-%s" placeholder="Поделитесь впечатлениями..."></textarea>\n        <button class="btn-primary" onclick="submitReview(\'%s\')">Оставить отзыв</button>\n      </div>\n    </div>\n  </div>' % (safe_id, safe_title, safe_id, price_badge, img_block, price_block, formatted_text or '<p style="color:var(--muted)">Нет описания</p>', calc_block, safe_id, safe_id, safe_id, safe_id))
+    
     projects_html = []
     for p in projects:
         safe_id = html_mod.escape(p["id"])
@@ -210,8 +235,10 @@ def build():
             active = " active" if i == 0 else ""
             dots.append('<span class="proj-dot%s" onclick="showProjImg(\'%s\', %d)"></span>' % (active, safe_id, i))
         projects_html.append('    <div class="project-card">\n    <div class="proj-gallery" id="proj-gallery-%s">\n      <div class="proj-main">%s</div>\n      <div class="proj-thumbs">%s</div>\n      <div class="proj-dots">%s</div>\n    </div>\n    <div class="proj-body">\n      <h3>%s</h3>\n      <p>%s</p>\n    </div>\n  </div>' % (safe_id, "\n      ".join(gallery), "\n      ".join(thumbs), "\n      ".join(dots), safe_title, html_mod.escape(p["desc"]).replace("\n", "<br>") or '<span style="color:var(--muted)">Нет описания</span>'))
+    
     if not projects_html:
-        projects_html.append('    <div class="empty-state" style="grid-column:1/-1;"><div>Пока нет проектов</div><div style="font-size:13px;margin-top:4px;">Добавьте папку в projects/ с фото и desc.txt</div></div>')
+        projects_html.append('    <div class="empty-state" style="grid-column:1/-1;"><div>📷 Пока нет проектов</div><div style="font-size:13px;margin-top:4px;">Добавьте папку в projects/ с фото и desc.txt</div></div>')
+    
     cards_js = ",".join("'%s'" % html_mod.escape(c["id"]) for c in cakes)
     names_js = ",".join(cake_names_js)
 
@@ -359,14 +386,16 @@ def build():
     </div>
   </div>
   <div class="filters" id="filters">
-    """)
+    """
     html_template += "    " + filters_html + "\n  </div>\n  <div class=\"grid\" id=\"cakeGrid\">\n"
     html_template += "\n    ".join(cards_html) + "\n  </div>\n  <div class=\"empty-state\" id=\"emptyCatalog\" style=\"display:none;\">\n    <div>Ничего не найдено</div>\n    <div style=\"font-size:13px;margin-top:4px;\">Попробуйте другой запрос или фильтр</div>\n  </div>\n</div>\n\n<div id=\"projects\" class=\"section\">\n  <div class=\"toolbar\">\n    <div class=\"search-box\">\n      <svg viewBox=\"0 0 24 24\" fill=\"none\"><path d=\"M11.5 3C16.1944 3 20 6.80558 20 11.5C20 13.523 19.2933 15.381 18.1132 16.8404L21.1364 19.8636C21.4879 20.2151 21.4879 20.7849 21.1364 21.1364C20.7849 21.4879 20.2151 21.4879 19.8636 21.1364L16.8404 18.1132C15.381 19.2933 13.523 20 11.5 20C6.80558 20 3 16.1944 3 11.5C3 6.80558 6.80558 3 11.5 3ZM11.5 18.2C15.2003 18.2 18.2 15.2003 18.2 11.5C18.2 7.79969 15.2003 4.8 11.5 4.8C7.79969 4.8 4.8 7.79969 4.8 11.5C4.8 15.2003 7.79969 18.2 11.5 18.2Z\" fill=\"currentColor\"/></svg>\n      <input type=\"text\" id=\"searchProjects\" placeholder=\"Поиск по проектам...\">\n    </div>\n  </div>\n  <div class=\"projects-grid\" id=\"projectsGrid\">\n"
     html_template += "\n    ".join(projects_html) + "\n  </div>\n  <div class=\"empty-state\" id=\"emptyProjects\" style=\"display:none;\">\n    <div>Ничего не найдено</div>\n  </div>\n</div>\n\n<div class=\"modal-overlay\" id=\"modalOverlay\" onclick=\"if(event.target===this)closeAllModals()\">\n"
     html_template += "\n  ".join(modals_html) + "\n</div>\n\n<div class=\"modal-overlay cart-modal\" id=\"cartOverlay\" onclick=\"if(event.target===this)closeCart()\">\n  <div class=\"modal\" id=\"cartModal\">\n    <div class=\"modal-header\" style=\"position:static;\">\n      <h2>🛒 Корзина</h2>\n      <button class=\"modal-close\" onclick=\"closeCart()\">✕</button>\n    </div>\n    <div class=\"modal-body\" id=\"cartBody\" style=\"padding-bottom:0;\">\n      <div class=\"cart-empty\" id=\"cartEmpty\">Корзина пуста</div>\n      <div id=\"cartList\"></div>\n    </div>\n    <div class=\"cart-footer\" id=\"cartFooter\" style=\"display:none;\">\n      <div>\n        <div class=\"cart-footer-label\">Итого</div>\n        <div class=\"cart-footer-total\" id=\"cartTotal\">0 ₽</div>\n      </div>\n      <button class=\"cart-clear\" onclick=\"clearCart()\">Очистить</button>\n    </div>\n  </div>\n</div>\n\n<script>\n"
-    html_template += "const allIds = [" + cards_js + "];\nconst CAKE_NAMES = {" + names_js + "};\n\ndocument.querySelectorAll('.tab').forEach(tab => {\n  tab.addEventListener('click', () => {\n    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));\n    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));\n    tab.classList.add('active');\n    document.getElementById(tab.dataset.tab).classList.add('active');\n  });\n});\n\nfunction initFilters() {\n  const cards = document.querySelectorAll('.cake-card');\n  const cats = new Set();\n  cards.forEach(c => { if(c.dataset.cat) cats.add(c.dataset.cat); });\n  const container = document.getElementById('filters');\n  const allBtn = container.querySelector('[data-cat=\"all\"]');\n  container.innerHTML = '';\n  container.appendChild(allBtn);\n  Array.from(cats).sort().forEach(cat => {\n    const btn = document.createElement('button');\n    btn.className = 'filter-chip';\n    btn.dataset.cat = cat;\n    btn.textContent = cat.charAt(0).toUpperCase() + cat.slice(1);\n    container.appendChild(btn);\n  });\n}\ninitFilters();\n\nlet activeCat = 'all';\ndocument.getElementById('filters').addEventListener('click', (e) => {\n  if (!e.target.classList.contains('filter-chip')) return;\n  document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));\n  e.target.classList.add('active');\n  activeCat = e.target.dataset.cat;\n  filterCatalog();\n});\n\nfunction filterCatalog() {\n  const q = document.getElementById('searchCatalog').value.toLowerCase();\n  let visible = 0;\n  document.querySelectorAll('.cake-card').forEach(card => {\n    const catMatch = activeCat === 'all' || card.dataset.cat === activeCat;\n    const txtMatch = !q || card.innerText.toLowerCase().includes(q);\n    const show = catMatch && txtMatch;\n    card.style.display = show ? '' : 'none';\n    if (show) visible++;\n  });\n  document.getElementById('emptyCatalog').style.display = visible ? 'none' : '';\n}\ndocument.getElementById('searchCatalog').addEventListener('input', filterCatalog);\n\ndocument.getElementById('searchProjects').addEventListener('input', (e) => {\n  const q = e.target.value.toLowerCase();\n  let visible = 0;\n  document.querySelectorAll('.project-card').forEach(card => {\n    const show = !q || card.innerText.toLowerCase().includes(q);\n    card.style.display = show ? '' : 'none';\n    if (show) visible++;\n  });\n  document.getElementById('emptyProjects').style.display = visible ? 'none' : '';\n});\n\nfunction showProjImg(projId, idx) {\n  const gallery = document.getElementById('proj-gallery-' + projId);\n  if (!gallery) return;\n  gallery.querySelectorAll('.proj-img').forEach((img, i) => img.classList.toggle('active', i === idx));\n  gallery.querySelectorAll('.proj-thumb').forEach((t, i) => t.classList.toggle('active', i === idx));\n  gallery.querySelectorAll('.proj-dot').forEach((d, i) => d.classList.toggle('active', i === idx));\n}\n\nfunction recalc(id) {\n  const weight = parseFloat(document.getElementById('calc-weight-' + id)?.value) || 0;\n  let total = weight * 2000;\n  const pryanik = (parseInt(document.getElementById('calc-pryanik-' + id)?.value) || 0) * 400;\n  const ledenec = (parseInt(document.getElementById('calc-ledenec-' + id)?.value) || 0) * 350;\n  const shar = (parseInt(document.getElementById('calc-shar-' + id)?.value) || 0) * 450;\n  const topper = (parseInt(document.getElementById('calc-topper-' + id)?.value) || 0) * 250;\n  const figura = (parseInt(document.getElementById('calc-figura-' + id)?.value) || 0) * 450;\n  const bezhe = (parseInt(document.getElementById('calc-bezhe-' + id)?.value) || 0) * 120;\n  const yagodyWeight = parseFloat(document.getElementById('calc-yagody-' + id)?.value) || 0;\n  const yagodyPrice = parseFloat(document.getElementById('calc-yagody-price-' + id)?.value) || 0;\n  const yagody = (yagodyWeight / 100) * yagodyPrice;\n  total += pryanik + ledenec + shar + topper + figura + bezhe + yagody;\n  document.getElementById('calc-total-' + id).textContent = total.toLocaleString('ru-RU') + ' ₽';\n}\n\nfunction getCart() {\n  try { const c = localStorage.getItem('cake_cart'); return c ? JSON.parse(c) : []; }\n  catch(e) { return []; }\n}\nfunction saveCart(list) { localStorage.setItem('cake_cart', JSON.stringify(list)); updateCartUI(); }\n\nfunction addToCart(id) {\n  const weight = parseFloat(document.getElementById('calc-weight-' + id)?.value) || 1;\n  const pryanik = parseInt(document.getElementById('calc-pryanik-' + id)?.value) || 0;\n  const ledenec = parseInt(document.getElementById('calc-ledenec-' + id)?.value) || 0;\n  const shar = parseInt(document.getElementById('calc-shar-' + id)?.value) || 0;\n  const topper = parseInt(document.getElementById('calc-topper-' + id)?.value) || 0;\n  const figura = parseInt(document.getElementById('calc-figura-' + id)?.value) || 0;\n  const bezhe = parseInt(document.getElementById('calc-bezhe-' + id)?.value) || 0;\n  const yagodyWeight = parseFloat(document.getElementById('calc-yagody-' + id)?.value) || 0;\n  const yagodyPrice = parseFloat(document.getElementById('calc-yagody-price-' + id)?.value) || 0;\n  let total = weight * 2000;\n  total += pryanik*400 + ledenec*350 + shar*450 + topper*250 + figura*450 + bezhe*120 + (yagodyWeight/100)*yagodyPrice;\n  const item = { id: id, name: CAKE_NAMES[id] || id, weight: weight, pryanik, ledenec, shar, topper, figura, bezhe, yagodyWeight, yagodyPrice, total, time: Date.now() };\n  const cart = getCart();\n  cart.push(item);\n  saveCart(cart);\n  const btn = document.querySelector('#modal-' + id + ' .btn-cart');\n  if (btn) { btn.textContent = '✅ Добавлено!'; setTimeout(() => btn.textContent = '🛒 Добавить в корзину', 1200); }\n}\n\nfunction removeFromCart(idx) {\n  const cart = getCart();\n  cart.splice(idx, 1);\n  saveCart(cart);\n}\nfunction clearCart() { saveCart([]); }\n\nfunction updateCartUI() {\n  const cart = getCart();\n  const countEl = document.getElementById('cartCount');\n  countEl.textContent = cart.length;\n  countEl.style.display = cart.length ? 'flex' : 'none';\n  const listEl = document.getElementById('cartList');\n  const emptyEl = document.getElementById('cartEmpty');\n  const footerEl = document.getElementById('cartFooter');\n  if (!cart.length) {\n    listEl.innerHTML = '';\n    emptyEl.style.display = '';\n    footerEl.style.display = 'none';\n    return;\n  }\n  emptyEl.style.display = 'none';\n  footerEl.style.display = 'flex';\n  let totalAll = 0;\n  listEl.innerHTML = cart.map((item, idx) => {\n    totalAll += item.total;\n    let meta = [];\n    if (item.weight !== 1) meta.push(item.weight + ' кг');\n    if (item.pryanik) meta.push('Пряники: ' + item.pryanik);\n    if (item.ledenec) meta.push('Леденцы: ' + item.ledenec);\n    if (item.shar) meta.push('Шары: ' + item.shar);\n    if (item.topper) meta.push('Топперы: ' + item.topper);\n    if (item.figura) meta.push('Фигуры: ' + item.figura);\n    if (item.bezhe) meta.push('Безе: ' + item.bezhe);\n    if (item.yagodyWeight) meta.push('Ягоды: ' + item.yagodyWeight + ' г');\n    if (!meta.length) meta.push('Без украшений');\n    return '<div class="cart-item">' +\n      '<div class="cart-item-info">' +\n        '<div class="cart-item-title">' + item.name + '</div>' +\n        '<div class="cart-item-meta">' + meta.join(' • ') + '</div>' +\n      '</div>' +\n      '<div class="cart-item-price">' + item.total.toLocaleString('ru-RU') + ' ₽</div>' +\n      '<button class="cart-item-remove" onclick="removeFromCart(' + idx + ')">🗑</button>' +\n    '</div>';\n  }).join('');\n  document.getElementById('cartTotal').textContent = totalAll.toLocaleString('ru-RU') + ' ₽';\n}\n\nfunction openCart() {\n  updateCartUI();\n  document.getElementById('cartOverlay').classList.add('open');\n  document.getElementById('cartModal').classList.add('open');\n}\nfunction closeCart() {\n  document.getElementById('cartOverlay').classList.remove('open');\n  document.getElementById('cartModal').classList.remove('open');\n}\n\nfunction getReviews(id) {\n  try { const r = localStorage.getItem('cake_reviews_' + id); return r ? JSON.parse(r) : []; }\n  catch(e) { return []; }\n}\nfunction saveReviews(id, list) { localStorage.setItem('cake_reviews_' + id, JSON.stringify(list)); }\nfunction fmtDate(d) { return new Date(d).toLocaleDateString('ru-RU'); }\n\nfunction renderReviews(id) {\n  const list = getReviews(id);\n  const el = document.getElementById('reviews-' + id);\n  if (!list.length) { el.innerHTML = '<div style="font-size:14px;color:var(--muted);padding:8px 0;">Пока нет отзывов. Будьте первым!</div>'; return; }\n  el.innerHTML = list.map(r => '<div class="review-item"><div class="review-header"><span class="review-author">' + r.name + '</span><span class="review-date">' + fmtDate(r.date) + '</span></div><div class="review-text">' + r.text + '</div></div>').join('');\n}\n\nfunction openModal(id) {\n  document.querySelectorAll('.modal').forEach(m => m.classList.remove('open'));\n  document.getElementById('modal-' + id).classList.add('open');\n  document.getElementById('modalOverlay').classList.add('open');\n  renderReviews(id);\n  recalc(id);\n}\nfunction closeModal(id) {\n  document.getElementById('modal-' + id).classList.remove('open');\n  document.getElementById('modalOverlay').classList.remove('open');\n}\nfunction closeAllModals() {\n  document.querySelectorAll('.modal').forEach(m => m.classList.remove('open'));\n  document.getElementById('modalOverlay').classList.remove('open');\n  document.getElementById('cartOverlay').classList.remove('open');\n}\n\nfunction submitReview(id) {\n  const name = (document.getElementById('name-' + id).value || 'Гость').trim();\n  const text = document.getElementById('text-' + id).value.trim();\n  if (!text) return;\n  const list = getReviews(id);\n  list.unshift({name: name, text: text, date: Date.now()});\n  saveReviews(id, list);\n  renderReviews(id);\n  document.getElementById('text-' + id).value = '';\n}\n\nupdateCartUI();\n</script>\n\n</body>\n</html>"""
+    html_template += "const allIds = [" + cards_js + "];\nconst CAKE_NAMES = {" + names_js + "};\n\ndocument.querySelectorAll('.tab').forEach(tab => {\n  tab.addEventListener('click', () => {\n    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));\n    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));\n    tab.classList.add('active');\n    document.getElementById(tab.dataset.tab).classList.add('active');\n  });\n});\n\nfunction initFilters() {\n  const cards = document.querySelectorAll('.cake-card');\n  const cats = new Set();\n  cards.forEach(c => { if(c.dataset.cat) cats.add(c.dataset.cat); });\n  const container = document.getElementById('filters');\n  const allBtn = container.querySelector('[data-cat=\"all\"]');\n  container.innerHTML = '';\n  container.appendChild(allBtn);\n  Array.from(cats).sort().forEach(cat => {\n    const btn = document.createElement('button');\n    btn.className = 'filter-chip';\n    btn.dataset.cat = cat;\n    btn.textContent = cat.charAt(0).toUpperCase() + cat.slice(1);\n    container.appendChild(btn);\n  });\n}\ninitFilters();\n\nlet activeCat = 'all';\ndocument.getElementById('filters').addEventListener('click', (e) => {\n  if (!e.target.classList.contains('filter-chip')) return;\n  document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));\n  e.target.classList.add('active');\n  activeCat = e.target.dataset.cat;\n  filterCatalog();\n});\n\nfunction filterCatalog() {\n  const q = document.getElementById('searchCatalog').value.toLowerCase();\n  let visible = 0;\n  document.querySelectorAll('.cake-card').forEach(card => {\n    const catMatch = activeCat === 'all' || card.dataset.cat === activeCat;\n    const txtMatch = !q || card.innerText.toLowerCase().includes(q);\n    const show = catMatch && txtMatch;\n    card.style.display = show ? '' : 'none';\n    if (show) visible++;\n  });\n  document.getElementById('emptyCatalog').style.display = visible ? 'none' : '';\n}\ndocument.getElementById('searchCatalog').addEventListener('input', filterCatalog);\n\ndocument.getElementById('searchProjects').addEventListener('input', (e) => {\n  const q = e.target.value.toLowerCase();\n  let visible = 0;\n  document.querySelectorAll('.project-card').forEach(card => {\n    const show = !q || card.innerText.toLowerCase().includes(q);\n    card.style.display = show ? '' : 'none';\n    if (show) visible++;\n  });\n  document.getElementById('emptyProjects').style.display = visible ? 'none' : '';\n});\n\nfunction showProjImg(projId, idx) {\n  const gallery = document.getElementById('proj-gallery-' + projId);\n  if (!gallery) return;\n  gallery.querySelectorAll('.proj-img').forEach((img, i) => img.classList.toggle('active', i === idx));\n  gallery.querySelectorAll('.proj-thumb').forEach((t, i) => t.classList.toggle('active', i === idx));\n  gallery.querySelectorAll('.proj-dot').forEach((d, i) => d.classList.toggle('active', i === idx));\n}\n\nfunction recalc(id) {\n  const weight = parseFloat(document.getElementById('calc-weight-' + id)?.value) || 0;\n  let total = weight * 2000;\n  const pryanik = (parseInt(document.getElementById('calc-pryanik-' + id)?.value) || 0) * 400;\n  const ledenec = (parseInt(document.getElementById('calc-ledenec-' + id)?.value) || 0) * 350;\n  const shar = (parseInt(document.getElementById('calc-shar-' + id)?.value) || 0) * 450;\n  const topper = (parseInt(document.getElementById('calc-topper-' + id)?.value) || 0) * 250;\n  const figura = (parseInt(document.getElementById('calc-figura-' + id)?.value) || 0) * 450;\n  const bezhe = (parseInt(document.getElementById('calc-bezhe-' + id)?.value) || 0) * 120;\n  const yagodyWeight = parseFloat(document.getElementById('calc-yagody-' + id)?.value) || 0;\n  const yagodyPrice = parseFloat(document.getElementById('calc-yagody-price-' + id)?.value) || 0;\n  const yagody = (yagodyWeight / 100) * yagodyPrice;\n  total += pryanik + ledenec + shar + topper + figura + bezhe + yagody;\n  document.getElementById('calc-total-' + id).textContent = total.toLocaleString('ru-RU') + ' ₽';\n}\n\nfunction getCart() {\n  try { const c = localStorage.getItem('cake_cart'); return c ? JSON.parse(c) : []; }\n  catch(e) { return []; }\n}\nfunction saveCart(list) { localStorage.setItem('cake_cart', JSON.stringify(list)); updateCartUI(); }\n\nfunction addToCart(id) {\n  const weight = parseFloat(document.getElementById('calc-weight-' + id)?.value) || 1;\n  const pryanik = parseInt(document.getElementById('calc-pryanik-' + id)?.value) || 0;\n  const ledenec = parseInt(document.getElementById('calc-ledenec-' + id)?.value) || 0;\n  const shar = parseInt(document.getElementById('calc-shar-' + id)?.value) || 0;\n  const topper = parseInt(document.getElementById('calc-topper-' + id)?.value) || 0;\n  const figura = parseInt(document.getElementById('calc-figura-' + id)?.value) || 0;\n  const bezhe = parseInt(document.getElementById('calc-bezhe-' + id)?.value) || 0;\n  const yagodyWeight = parseFloat(document.getElementById('calc-yagody-' + id)?.value) || 0;\n  const yagodyPrice = parseFloat(document.getElementById('calc-yagody-price-' + id)?.value) || 0;\n  let total = weight * 2000;\n  total += pryanik*400 + ledenec*350 + shar*450 + topper*250 + figura*450 + bezhe*120 + (yagodyWeight/100)*yagodyPrice;\n  const item = { id: id, name: CAKE_NAMES[id] || id, weight: weight, pryanik, ledenec, shar, topper, figura, bezhe, yagodyWeight, yagodyPrice, total, time: Date.now() };\n  const cart = getCart();\n  cart.push(item);\n  saveCart(cart);\n  const btn = document.querySelector('#modal-' + id + ' .btn-cart');\n  if (btn) { btn.textContent = '✅ Добавлено!'; setTimeout(() => btn.textContent = '🛒 Добавить в корзину', 1200); }\n}\n\nfunction removeFromCart(idx) {\n  const cart = getCart();\n  cart.splice(idx, 1);\n  saveCart(cart);\n}\nfunction clearCart() { saveCart([]); }\n\nfunction updateCartUI() {\n  const cart = getCart();\n  const countEl = document.getElementById('cartCount');\n  countEl.textContent = cart.length;\n  countEl.style.display = cart.length ? 'flex' : 'none';\n  const listEl = document.getElementById('cartList');\n  const emptyEl = document.getElementById('cartEmpty');\n  const footerEl = document.getElementById('cartFooter');\n  if (!cart.length) {\n    listEl.innerHTML = '';\n    emptyEl.style.display = '';\n    footerEl.style.display = 'none';\n    return;\n  }\n  emptyEl.style.display = 'none';\n  footerEl.style.display = 'flex';\n  let totalAll = 0;\n  listEl.innerHTML = cart.map((item, idx) => {\n    totalAll += item.total;\n    let meta = [];\n    if (item.weight !== 1) meta.push(item.weight + ' кг');\n    if (item.pryanik) meta.push('Пряники: ' + item.pryanik);\n    if (item.ledenec) meta.push('Леденцы: ' + item.ledenec);\n    if (item.shar) meta.push('Шары: ' + item.shar);\n    if (item.topper) meta.push('Топперы: ' + item.topper);\n    if (item.figura) meta.push('Фигуры: ' + item.figura);\n    if (item.bezhe) meta.push('Безе: ' + item.bezhe);\n    if (item.yagodyWeight) meta.push('Ягоды: ' + item.yagodyWeight + ' г');\n    if (!meta.length) meta.push('Без украшений');\n    return '<div class=\"cart-item\">' +\n      '<div class=\"cart-item-info\">' +\n        '<div class=\"cart-item-title\">' + item.name + '</div>' +\n        '<div class=\"cart-item-meta\">' + meta.join(' • ') + '</div>' +\n      '</div>' +\n      '<div class=\"cart-item-price\">' + item.total.toLocaleString('ru-RU') + ' ₽</div>' +\n      '<button class=\"cart-item-remove\" onclick=\"removeFromCart(' + idx + ')\">🗑</button>' +\n    '</div>';\n  }).join('');\n  document.getElementById('cartTotal').textContent = totalAll.toLocaleString('ru-RU') + ' ₽';\n}\n\nfunction openCart() {\n  updateCartUI();\n  document.getElementById('cartOverlay').classList.add('open');\n  document.getElementById('cartModal').classList.add('open');\n}\nfunction closeCart() {\n  document.getElementById('cartOverlay').classList.remove('open');\n  document.getElementById('cartModal').classList.remove('open');\n}\n\nfunction getReviews(id) {\n  try { const r = localStorage.getItem('cake_reviews_' + id); return r ? JSON.parse(r) : []; }\n  catch(e) { return []; }\n}\nfunction saveReviews(id, list) { localStorage.setItem('cake_reviews_' + id, JSON.stringify(list)); }\nfunction fmtDate(d) { return new Date(d).toLocaleDateString('ru-RU'); }\n\nfunction renderReviews(id) {\n  const list = getReviews(id);\n  const el = document.getElementById('reviews-' + id);\n  if (!list.length) { el.innerHTML = '<div style=\"font-size:14px;color:var(--muted);padding:8px 0;\">Пока нет отзывов. Будьте первым!</div>'; return; }\n  el.innerHTML = list.map(r => '<div class=\"review-item\"><div class=\"review-header\"><span class=\"review-author\">' + r.name + '</span><span class=\"review-date\">' + fmtDate(r.date) + '</span></div><div class=\"review-text\">' + r.text + '</div></div>').join('');\n}\n\nfunction openModal(id) {\n  document.querySelectorAll('.modal').forEach(m => m.classList.remove('open'));\n  document.getElementById('modal-' + id).classList.add('open');\n  document.getElementById('modalOverlay').classList.add('open');\n  renderReviews(id);\n  recalc(id);\n}\nfunction closeModal(id) {\n  document.getElementById('modal-' + id).classList.remove('open');\n  document.getElementById('modalOverlay').classList.remove('open');\n}\nfunction closeAllModals() {\n  document.querySelectorAll('.modal').forEach(m => m.classList.remove('open'));\n  document.getElementById('modalOverlay').classList.remove('open');\n  document.getElementById('cartOverlay').classList.remove('open');\n}\n\nfunction submitReview(id) {\n  const name = (document.getElementById('name-' + id).value || 'Гость').trim();\n  const text = document.getElementById('text-' + id).value.trim();\n  if (!text) return;\n  const list = getReviews(id);\n  list.unshift({name: name, text: text, date: Date.now()});\n  saveReviews(id, list);\n  renderReviews(id);\n  document.getElementById('text-' + id).value = '';\n}\n\nupdateCartUI();\n</script>\n\n</body>\n</html>"""
+    
     with open(OUTPUT, "w", encoding="utf-8") as f:
         f.write(html_template)
+    
     print("\n" + "=" * 60)
     print("ГОТОВО!")
     print("Каталог: %d тортов, Проекты: %d" % (len(cakes), len(projects)))
@@ -374,6 +403,19 @@ def build():
     print("Файл: %s (%d байт)" % (os.path.abspath(OUTPUT), os.path.getsize(OUTPUT)))
     print("=" * 60)
 
+def main():
+    try:
+        build()
+        print("\n✅ Генерация завершена успешно!")
+        print("Откройте файл index.html в браузере.")
+    except Exception as e:
+        print("\n" + "=" * 60)
+        print("❌ ПРОИЗОШЛА ОШИБКА:")
+        print("=" * 60)
+        print(traceback.format_exc())
+        print("=" * 60)
+
 if __name__ == "__main__":
-    build()
-    input("\nНажмите Enter для выхода...")
+    main()
+    print("\n" + "-" * 60)
+    input("Нажмите Enter для выхода...")
